@@ -54,6 +54,8 @@ We updated imports and visibility for Lean 4.36 and preserved declaration names.
 The code is available under [Apache 2.0](LICENSE).
 
 Maintain these modules here. Consumers should pin a revision and import
-the relevant modules. A paper library can depend on the shared library.
+the relevant modules. For each result, maintain one proof in AFPublic.
+When several proofs are available, choose the simplest argument that
+proves the full statement. A paper library can depend on the shared library.
 Keep the shared library independent of paper libraries. When adding a
 module, include it in `AFPublic.lean` and run the checks above.
