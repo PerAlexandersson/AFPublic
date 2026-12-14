@@ -50,6 +50,9 @@ OpenAI Codex suggested the argument and wrote the Lean formalization.
 
 ## Other libraries
 
+See our [guide to public Lean repositories](LeanRepositories.md) for related
+results on tableaux, insertion and symmetric functions.
+
 [LeanLGV](https://github.com/PerAlexandersson/LeanLGV) provides the
 Lindström–Gessel–Viennot method. [RealRooted](https://github.com/PerAlexandersson/RealRooted)
 provides the polynomial theory used by the Lorentzian modules.

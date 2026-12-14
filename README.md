@@ -4,6 +4,8 @@ Reusable Lean 4 mathematics and an [index of formalizations](Papers/README.md)
 by Per Alexandersson and collaborators. The shared library uses Lean and
 Mathlib 4.36.0. Its dependency revisions are in `lake-manifest.json`.
 
+We also maintain a [guide to public Lean repositories for algebraic combinatorics](Papers/LeanRepositories.md).
+
 ## Using the library
 
 Add the following dependency to your `lakefile.toml`, replacing `<commit>`
