@@ -4,12 +4,14 @@ We list one proof for each result. The links open the corresponding Lean files.
 
 | Subject | Source and entry point |
 | --- | --- |
+| Stretched Littlewood–Richardson polynomials | [Finiteness at fixed value at one][lr] · [Proof guide](StretchedLRFiniteness/README.md) · [PDF](StretchedLRFiniteness/LRFiniteness.pdf) |
 | Lorentzianity of factorial-normalized doubly flagged skew Schur polynomials | [Direct induction on the largest letter][direct] · [Proof outline][outline] |
 | Ordinary and circular vertical-strip LLT polynomials | [Diagram proof of the flip-class expansions and elementary positivity][diagrams] |
 | Cyclic Hessenberg LLT polynomials | [Expansion and matching formula][cyclic] |
 | Square root Demazure characters | [Lascoux expansion][expansion], conditional on [insertion results][insertion] |
 | Partition division and elementary positivity | [Symmetric-function proof][division] |
 
+[lr]: ../AFPublic/StretchedLRFiniteness/EhrhartPolynomials.lean
 [direct]: https://github.com/PerAlexandersson/DirectFlaggedSchur/blob/607ffb75baad7781cf1c941e3095326b8f296faa/DirectFlaggedSchur.lean#L68-L71
 [outline]: https://github.com/PerAlexandersson/DirectFlaggedSchur/blob/607ffb75baad7781cf1c941e3095326b8f296faa/PROOF.md
 [diagrams]: https://github.com/PerAlexandersson/VerticalStripLLT/blob/ceeeed22251c97c06824c6f52519fbab0a46f246/VerticalStripLLT/Components/DiagramProof.lean

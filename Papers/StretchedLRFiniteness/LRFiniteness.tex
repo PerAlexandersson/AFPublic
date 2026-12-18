@@ -1,0 +1,2852 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[centertableaux]{ytableau}
+\usepackage{lmodern,mathtools,amssymb,microtype,xcolor,tikz}
+\usepackage[margin=1.12in]{geometry}
+\usepackage[unicode,colorlinks,linkcolor=blue!55!black,
+  citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{
+  pdftitle={Finiteness of stretched Littlewood-Richardson polynomials with prescribed value at one},
+  pdfauthor={Per Alexandersson},
+  pdfsubject={An exposition of the Lean proof}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\defin}[1]{\relax\ifmmode\textcolor{blue!65!black}{#1}\else\textcolor{blue!65!black}{\emph{#1}}\fi}
+\newcommand{\setC}{\mathbb C}
+\newcommand{\setQ}{\mathbb Q}
+\newcommand{\setZ}{\mathbb Z}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\Der}{\operatorname{Der}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\SI}{\operatorname{SI}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\ghom}{\operatorname{hom}}
+\newcommand{\schurS}{\mathrm{s}}
+\newcommand{\lrdir}{AFPublic/StretchedLRFiniteness}
+\newcommand{\rtdir}{AFPublic/Shared/RingTheory}
+\newcommand{\revision}{1fd65885acfa9790c4ffee628ee10fa1a15afc7f}
+\newcommand{\lean}[3]{\href{\repo/blob/\revision/#1\#L#2}%
+  {{\small\texttt{\detokenize{#3}}}}}
+\newcommand{\source}[1]{\par\smallskip\noindent{\small\raggedright\textit{Formal reference.} #1\par}\smallskip}
+\newcommand{\repo}{https://github.com/PerAlexandersson/AFPublic}
+\raggedbottom
+\title[Stretched Littlewood--Richardson coefficients]{Finiteness of stretched
+Littlewood--Richardson\\polynomials with prescribed value at one}
+\author{Per Alexandersson}
+\date{December 18, 2026}
+\thanks{We used AI assistants to develop the argument, write the Lean
+formalization and draft this exposition.}
+\subjclass[2020]{05E05, 16G20, 52B20}
+\keywords{Littlewood--Richardson coefficients, stretching, Ehrhart polynomials,
+quiver semi-invariants}
+\begin{document}
+\begin{abstract}
+Fix a nonnegative integer \(k\). We prove that only finitely many
+stretched Littlewood--Richardson polynomials have value \(k\) at one.
+The partitions may have arbitrarily many parts. For \(k>0\) we also
+bound the dimension of the associated polytopes in terms of \(k\)
+alone. We give an account of the proof formalized in Lean.
+\end{abstract}
+\maketitle
+
+\section{The finiteness problem}\label{sec:intro}
+
+How much can we learn about a polynomial from its value at one?
+For partitions \(\lambda,\mu,\nu\), write
+\(\defin{c^\nu_{\lambda,\mu}}\) for the Littlewood--Richardson (LR)
+coefficient of \(\schurS_\nu\) in the product of Schur functions
+\(\schurS_\lambda\schurS_\mu\). Multiplying each part by \(N\) gives
+\[
+  \defin{F_{\lambda,\mu}^{\nu}(N)}
+  \coloneqq c^{N\nu}_{N\lambda,N\mu},\qquad N=1,2,\dotsc.
+\]
+E.~Rassart~\cite{Ras} proved that this function agrees with a
+polynomial. R.~C.~King, C.~Tollu and F.~Toumazet~\cite[Conjecture~3.3]{KTT}
+conjectured that its first value leaves only finitely many possibilities
+for the entire polynomial. We prove this finiteness assertion.
+
+\begin{theorem}\label{thm:main}
+For every integer \(k\geq 0\), the set
+\[
+ \left\{P\in\setQ[X]\ \middle|\
+ \begin{array}{l}
+ P(1)=k,\ \text{and for some partitions }\lambda,\mu,\nu,\\
+ P(N)=c^{N\nu}_{N\lambda,N\mu}\ \text{for every integer }N\geq1
+ \end{array}\right\}
+\]
+is finite.
+\end{theorem}
+
+Both the sizes of the partitions and their numbers of parts may vary.
+Even when \(k=1\) infinitely many triples occur, for instance
+\(\lambda=\nu\) and \(\mu=\varnothing\). In this case the polynomial
+is always the constant one.
+
+Z.~Slonim~\cite[Theorem~1.1]{Slonim} also proves
+Theorem~\ref{thm:main}. For \(k=3\) he proves the stronger result
+that the only possibilities are \(2N+1\) and
+\((N+1)(N+2)/2\)~\cite[Theorem~1.2]{Slonim}.
+Our formalization concerns finiteness for general \(k\).
+
+\begin{example}\label{ex:three}
+Take \(\lambda=\mu=(2,1)\) and \(\nu=(3,2,1)\).
+In English notation the skew diagram \(N\nu/N\lambda\) consists of
+three disjoint rows of length \(N\). An LR tableau of content
+\((2N,N)\) has only ones in the first row. If there are \(i\) twos
+in the second row, there must be \(N-i\) twos in the third.
+Every \(0\leq i\leq N\) works. Indeed, when we read each row from
+right to left, starting at the top, the initial \(N\) ones account
+for every two. For instance, at \(N=2\) we get
+\[
+ \begin{array}{ccc}
+  \ytableaushort{\none\none\none\none11,\none\none11,22} &
+  \ytableaushort{\none\none\none\none11,\none\none12,12} &
+  \ytableaushort{\none\none\none\none11,\none\none22,11}\\[4pt]
+  i=0 & i=1 & i=2 .
+ \end{array}
+\]
+In general the single integer \(i\) determines the tableau, so
+\(F(N)=N+1\).
+\end{example}
+
+The integer \(i\) in Example~\ref{ex:three} is a lattice coordinate
+on an interval. In general we count lattice points in dilations of
+a polytope. How many independent coordinates can we need if the
+undilated polytope contains just \(k\) lattice points? A bound on
+this number would suffice. As in the work of A.~Garber, I.~Pak
+and Z.~Slonim on stretched Kostka polynomials~\cite{GPS}, a change
+of coordinates then puts all facet normals in a fixed finite set.
+We prove the resulting finiteness statement in Section~\ref{sec:compression}.
+
+The difficulty is that we cannot read the dimension from the lattice
+points at scale one. To bound it we compare two ways to stretch.
+We may repeat every column \(N\) times, as in the definition of \(F\),
+or repeat every row \(N\) times. Transposing all three diagrams
+interchanges these operations and preserves \(k\).
+Example~\ref{ex:five} gives degrees three and four for the same
+value \(k=5\).
+
+Section~\ref{sec:quiver} expresses both counts in terms of one
+determinant on a quiver. The coefficient \(k\) is the smallest
+number of products of a function of one argument and a function
+of the other needed to express this determinant. In the reduced
+problem we can bound the \emph{smaller} of the two degrees
+(Proposition~\ref{prop:min}). Section~\ref{sec:transfer} explains
+why this suffices even when the degree we seek is the larger one.
+For the induction, one can then go directly to Section~\ref{sec:finish}.
+
+For the proof of Proposition~\ref{prop:min} we mark one solution
+of a finite enumerative problem. Each other solution gives a pair
+of flags, as in Figure~\ref{fig:flags}. Large degrees would give
+many independent differential forms on \emph{both} flag spaces.
+Sections~\ref{sec:scalar}--\ref{sec:curves} prove this implication
+by following a column of an adjugate matrix as its coefficients vary.
+In Section~\ref{sec:trace} we sum products of the forms over the
+other solutions. These sums vanish. The resulting differential
+equations bound the number of independent forms on at least one
+of the two flag spaces.
+
+For a first look at the geometry, Example~\ref{ex:eigenlines}
+shows how the solutions can be permuted. Readers familiar with
+Hodge symmetry can take a shorter route from
+Section~\ref{sec:hodge} to Section~\ref{sec:passage}.
+In Section~\ref{sec:rankone} we work out the final estimate in
+rank one by polynomial interpolation. These two supplementary
+arguments are specific to this exposition.
+
+We give proofs of the main comparisons and use several auxiliary
+theorems from the formalization~\cite{Lean}. For the longer inputs,
+including the quiver reductions and the ramification calculation,
+we describe the argument and give references to the checked proofs.
+
+\section{Finitely many polytopes in bounded dimension}\label{sec:compression}
+
+Pad the partitions by zeros to length \(r\). For \(0\leq i\leq r\) and
+\(1\leq j\leq r\), let \(x_{ij}\) be the length of row \(j\) after
+we have added to \(\lambda\) all boxes with entries at most \(i\).
+Thus \(x_{0j}=\lambda_j\) and \(x_{rj}=\nu_j\).
+Put \(\defin{y_{ij}}\coloneqq x_{ij}-x_{i-1,j}\) for \(i\geq1\).
+We obtain the \defin{LR polytope} \(P\) by imposing the following
+conditions on real arrays whenever the indices are in range.
+\begin{align*}
+ x_{ij}&\geq x_{i-1,j}\geq x_{i,j+1},
+ &\sum_j y_{ij}&=\mu_i,\\
+ \sum_{j\leq l}y_{i+1,j}&\leq\sum_{j<l}y_{ij}
+ &&(1\leq i<r,\ 1\leq l\leq r).
+\end{align*}
+Fill each row with its prescribed letters in weakly increasing order.
+The first inequalities say that boxes with the same letter form a
+horizontal strip, so columns increase strictly. The last inequality tests the reading word just after
+the \(i+1\)'s of row \(l\). Within a row, the excess of
+\(i+1\)'s over \(i\)'s is largest at this point. Hence
+\begin{equation}\label{eq:count}
+ |NP\cap\setZ^{r(r+1)}|=F_{\lambda,\mu}^{\nu}(N).
+\end{equation}
+For Example~\ref{ex:three} the real version of the same calculation
+gives the interval \([0,1]\).
+
+The hive interpretation of these arrays lets us use bounded changes
+of the entries. Such changes also occur in the connectedness theorem
+of P.~B\"urgisser and C.~Ikenmeyer~\cite{BI}. We need a spanning
+result for a vector space.
+For an array \(v\) define
+\[
+ \defin{\Delta_{i,l}(v)}
+  \coloneqq \sum_{j\leq l}v_{ij}-\sum_{j<l}v_{i-1,j}.
+\]
+\begin{lemma}\label{lem:moves}
+The direction space of a nonempty LR polytope has a basis of integral
+arrays \(v\) with \(|v_{ij}|\leq1\) and \(|\Delta_{i,l}(v)|\leq1\).
+\end{lemma}
+\source{\lean{AFPublic/Shared/SymmetricFunctions/LittlewoodRichardson/MoveSpanningProof.lean}%
+{109}{SkewGT.lrMoveSpanning} in \cite{Lean}.}
+The grid argument starts at a relative interior point. In the grid of
+partial row sums, the defining inequalities compare sums at opposite
+corners of elementary rhombi. A direction must preserve those that
+are tight there. A descent on the sum
+of the absolute edge differences of an integral direction expresses it
+as a sum of bounded changes preserving those equalities. Clearing
+denominators gives spanning over \(\setQ\), from which we select a basis.
+Only the span is needed. The chosen columns need not generate the
+integral lattice.
+
+\begin{proposition}\label{prop:compression}
+Fix \(k>0\) and \(D\). Up to translation by an integral point and a
+linear change of coordinates carrying the lattice along, only finitely
+many pairs consisting of an LR polytope of dimension at most \(D\)
+and its affine lattice occur when the polytope contains \(k\) lattice
+points.
+\end{proposition}
+\begin{proof}
+Choose an integral point \(f\) and let \(V\) have the columns of
+Lemma~\ref{lem:moves}. Write \(P=f+VZ\), where \(Z\) has dimension
+\(d=\dim P\) and contains the origin. The lattice on \(Z\) is
+\(\Lambda=\{z:Vz\text{ is integral}\}\). A nonsingular \(d\)-row
+minor has absolute determinant \(h\) between \(1\) and \(d!\).
+Thus \(\setZ^d\subseteq\Lambda\subseteq h^{-1}\setZ^d\).
+There are only finitely many intermediate lattices.
+
+The two interlacing inequalities change by at most two on each column.
+The change in the left side minus the right side of the reading-word
+inequality is \(\Delta_{i+1,l}(v)-\Delta_{i,l}(v)\), also bounded
+by two. The equalities are constant. Consequently we can write
+\(Z=\{z:Az\leq b\}\) with distinct rows of \(A\) in
+\(\{-2,-1,0,1,2\}^d\) and \(b\) integral and nonnegative.
+
+We bound the coordinates of \(Z\) by rounding multiples of a
+point. Put \(\defin{B_d}\coloneqq(4d+1)^d\).
+For any \(y\in\mathbb R^d\), consider the fractional parts of
+\(0,y,2y,\ldots,B_d y\) coordinatewise. Divide the unit cube into
+\(B_d\) half-open boxes of side \(1/(4d+1)\). Two of the multiples give fractional parts in
+the same box. Subtracting, we find \(1\leq q\leq B_d\) and
+\(z\in\setZ^d\) such that
+\[
+        |qy_i-z_i|<\frac{1}{4d+1},\qquad
+        |a\cdot(qy-z)|<\frac12
+\]
+for every row \(a\) of \(A\), since \(\sum_i|a_i|\leq2d\).
+
+Take \(x\in Z\) and apply this to \(y=x/(2kB_d)\).
+We show that \(kz\in Z\). For any inequality \(a\cdot x\leq b_a\)
+we have \(a\cdot(kz)\leq b_a\) if \(a\cdot z\leq0\). Otherwise \(a\cdot z\) is a
+positive integer, so an error of less than half a unit gives
+\[
+       a\cdot z\leq 2q\,a\cdot y
+           =\frac{q}{kB_d}\,a\cdot x\leq\frac{b_a}{k}.
+\]
+Thus \(0,z,\ldots,kz\) all belong to \(Z\cap\Lambda\).
+There are only \(k\) lattice points, so \(z=0\). It follows that
+\(|x_i|<2kB_d\) for each \(i\). Within this box every inequality
+with \(b_a>4dkB_d\) is redundant. Only finitely many choices of
+the remaining inequalities are possible.
+\end{proof}
+\source{\lean{AFPublic/Shared/Combinatorics/LatticePoints/SimultaneousRounding.lean}{63}{exists_rounding},
+\lean{AFPublic/Shared/Combinatorics/LatticePoints/FixedNormals.lean}{48}{abs_lt_of_small_system}
+and \lean{AFPublic/Shared/Combinatorics/LatticePoints/FixedNormals.lean}{109}{finite_cutSets}.}
+
+For \(k>0\), the number of lattice points at level \(N\) grows on
+the order of \(N^{\dim P}\), as one sees by using a box and a
+smaller rational simplex in the compressed coordinates. We obtain
+the equivalence
+\begin{equation}\label{eq:equivalence}
+ \text{finitely many stretching functions at }k
+ \quad\Longleftrightarrow\quad
+ \sup_{c^\nu_{\lambda,\mu}=k}\dim P<\infty .
+\end{equation}
+For the comparison of the two degrees in Section~\ref{sec:transfer}
+we need to split off a summand at the same level for many different
+polytopes. The dimension alone will determine this level.
+
+\begin{lemma}\label{lem:subtract}
+Let \(m=\bigl((4D+1)^D\bigr)!\).
+For every LR polytope \(P\) of dimension at most
+\(D\) containing a lattice point and every \(N\geq2m\), each lattice
+point of \(NP\) is the sum of lattice points of \(mP\) and \((N-m)P\).
+\end{lemma}
+\begin{proof}
+Use the coordinates \(P=f+VZ\) from Proposition~\ref{prop:compression}.
+Write the given lattice point as \(Nf+Vx\), with \(x\in NZ\cap\Lambda\).
+Apply the rounding argument to \(y=x/N\). As \(q\leq B_d\leq B_D\)
+and \(m=B_D!\), we have \(q\mid m\). Put \(w=(m/q)z\in\setZ^d\subseteq\Lambda\).
+
+For each row \(a\), put \(\sigma=b_a-a\cdot y\geq0\).
+The integer \(qb_a-a\cdot z\) differs from \(q\sigma\) by less
+than half a unit. Thus it is nonnegative, and if positive it is
+at most \(2q\sigma\). Multiplying by \(m/q\) gives
+\[
+       0\leq mb_a-a\cdot w\leq 2m\sigma
+           \leq N\sigma=Nb_a-a\cdot x .
+\]
+The lower bound gives \(w\in mZ\) and the upper bound gives
+\(x-w\in(N-m)Z\). Both vectors belong to \(\Lambda\),
+so \(mf+Vw\) is the desired lattice summand.
+\end{proof}
+\source{\lean{AFPublic/Shared/Combinatorics/LatticePoints/ConeRemainder.lean}{43}{subtract_of_bounded_normals}
+and \lean{AFPublic/Shared/SymmetricFunctions/LittlewoodRichardson/ConeRemainder.lean}%
+{39}{lrLevel_subtraction_of_dim_le}.}
+
+\subsection{Two degrees already at five}
+
+Transposition preserves the LR coefficient by the involution on
+symmetric functions taking \(\schurS_\lambda\) to
+\(\schurS_{\lambda'}\), where \(\lambda'\) is the conjugate partition.
+It need not preserve the dimension of the LR polytope.
+
+\begin{example}\label{ex:five}
+Take \(\nu=(5,4,3,2,1)\), \(\lambda=(4,3,2,1)\) and \(\mu=(3,2)\).
+The first two partitions are self-conjugate, and \(\mu'=(2,2,1)\).
+As in Example~\ref{ex:three}, the skew diagram has disjoint rows.
+At scale one the possible reading words for content \((3,2)\) are
+\[
+             11122,\quad11212,\quad11221,\quad12112,\quad12121 .
+\]
+Thus both coefficients are five.
+
+To compute the dimensions, record the cumulative content after each
+row. Let \(z^{(j)}_i\) count the \(i\)'s in the first \(j\) rows.
+The reading-word condition and nonnegativity become
+\[
+ z^{(j)}_i\geq z^{(j-1)}_i\geq z^{(j)}_{i+1},\qquad
+                   \sum_i z^{(j)}_i=jN .
+\]
+We take \(z^{(0)}=0\) and pad by zeros. Only the first \(j\)
+entries can be nonzero. These constraints suffice
+because the rows are disjoint, and differencing recovers all the
+\(y_{ij}\). We display a point of each polytope at \(N=8\),
+chosen to avoid fractions.
+\[
+\begin{array}{c|c|c}
+ j & \mu=(3,2)&\mu'=(2,2,1)\\ \hline
+ 5 &(24,16,0,0,0)&(16,16,8,0,0)\\
+ 4 &(20,12,0,0)&(16,12,4,0)\\
+ 3 &(16,8,0)&(14,8,2)\\
+ 2 &(12,4)&(11,5)\\
+ 1 &(8)&(8)
+\end{array}
+\]
+In the first column of patterns, the zeros propagate downwards.
+Each of rows \(4,3,2\) has two unforced entries of prescribed sum.
+In the second column, the repeated \(16\) and \(0\) force the two
+outer entries of row \(4\). Row \(3\) now has three unforced entries.
+After imposing the sums, the contributions of rows \(4,3,2\) are
+\(1,2,1\). All interlacings except the forced equalities are strict
+at the points displayed, so the counts give the actual dimensions.
+Thus the two stretching polynomials have degrees \(3\) and \(4\).
+\end{example}
+
+\section{Two degrees for one coefficient}\label{sec:quiver}
+
+\subsection{The determinant}
+Our use of quivers rests on a symmetry. Multiplying a dimension
+vector on one side of the pairing multiplies a weight on the other
+side. This gives a way to study both stretching operations at once.
+
+Let \(Q\) be a finite acyclic quiver, that is, a directed graph
+without oriented cycles, possibly with parallel arrows. A representation \(U\) of
+dimension vector \(s\) assigns \(\setC^{s_i}\) to vertex \(i\) and a
+linear map \(U_\gamma\) to each arrow \(\gamma\). Write
+\(\defin{\Rep(s)}\) for the corresponding affine space of matrices.
+The \defin{Euler form} is
+\[
+  \defin{E(s,t)}\coloneqq
+  \sum_i s_it_i-\sum_{\gamma:i\to j}s_it_j .
+\]
+For \(U\in\Rep(s)\) and \(W\in\Rep(t)\) the map
+\begin{equation}\label{eq:diff}
+ \defin{A(U,W)}\colon
+ \bigoplus_i\Hom(U_i,W_i)\longrightarrow
+ \bigoplus_{\gamma:i\to j}\Hom(U_i,W_j),\qquad
+ f\longmapsto(W_\gamma f_i-f_jU_\gamma)_\gamma
+\end{equation}
+has kernel \(\Hom_Q(U,W)\) and cokernel \(\Ext^1_Q(U,W)\).
+For the kernel, the equation \(W_\gamma f_i=f_jU_\gamma\) says
+precisely that \(f\) commutes with the arrow maps. For the cokernel,
+write an extension \(0\to W\to V\to U\to0\) in bases adapted to
+\(W\). Its arrows have the form
+\[
+ V_\gamma=\begin{pmatrix}W_\gamma & Z_\gamma\\0 & U_\gamma\end{pmatrix}.
+\]
+The blocks \(Z_\gamma\) are arbitrary. Replacing the chosen lift
+of \(u\in U_i\) by that lift plus \(f_i(u)\) changes the upper right
+blocks by \(A(U,W)f\). Thus the cokernel records exactly the extension
+classes. We call the elements of the image \defin{boundaries}.
+Write \(\ghom(s,t)\) and \(\ext(s,t)\) for the respective dimensions
+at a general pair. Their difference is \(E(s,t)\).
+
+Here \defin{general} means that the parameters lie in a nonempty
+Zariski open set. For the two dimensions above we can take the set
+where a fixed minor of largest possible size with nonzero determinant
+polynomial does not vanish.
+
+When \(E(s,t)=0\), put \(\defin{C(U,W)}\coloneqq\det A(U,W)\).
+We call \((s,t)\) \defin{positive} if \(C\) is nonzero as a polynomial.
+A \defin{weight} \(\theta\) assigns an integer to each vertex.
+Let \(\defin{\SI(s)_\theta}\) be the space of
+polynomials on \(\Rep(s)\) on which base change acts by
+\(\prod_i\det(g_i)^{\theta_i}\), using the inverse action on arguments.
+Set
+\[
+ \defin{\sigma}\coloneqq-E(-,t),\qquad
+ \defin{\tau}\coloneqq E(s,-).
+\]
+We use the determinantal description and reciprocity of quiver
+semi-invariants, as in H.~Derksen and J.~Weyman~\cite{DW}.
+Varying \(W\) spans \(\SI(s)_\sigma\) by the polynomials \(C(-,W)\).
+Varying \(U\) spans \(\SI(t)_\tau\) by \(C(U,-)\). Hence
+\[
+ \defin{s\circ t}\coloneqq\dim\SI(s)_\sigma=\dim\SI(t)_\tau
+\]
+is the rank of the tensor \(C\). To see the equality of dimensions,
+write \(C\) in the two monomial bases. The coefficient vectors of the
+slices \(C(-,W)\) span the column space of its coefficient matrix,
+since a polynomial vanishing at every \(W\) is zero. The opposite
+slices span the row space. Thus when \(s\circ t=k\) we can write
+\[
+                 C(U,W)=\sum_{i=1}^k f_i(U)g_i(W)
+\]
+with each family a basis. In particular every evaluation matrix
+\((C(U_i,W_j))_{i,j}\) has rank at most \(k\), regardless of the
+size of the quiver.
+
+\subsection{Where the quiver comes from}
+Suppose \(c^\nu_{\lambda,\mu}>0\) and \(\nu\) is nonempty.
+Put \(r=\ell(\nu)\), \(w=\nu_1\) and take three chains, each with \(w\)
+vertices, directed towards an additional common vertex.
+The entries of \(s\), read from the leaves towards the center, are
+\[
+ (\lambda'_w,\dotsc,\lambda'_1),\qquad
+ (\mu'_w,\dotsc,\mu'_1),\qquad
+ (r-\nu'_1,\dotsc,r-\nu'_w).
+\]
+Put \(s_o=r\) at the center. Give \(t\) the entries \(0,1,\dotsc,w-1\)
+on each chain and \(t_o=w\). Then \(\sigma\) equals one on the chains
+and \(-w\) at the center. The size identity
+\(|\lambda|+|\mu|=|\nu|\) gives \(E(s,t)=0\).
+The three-arm calculation yields
+\begin{equation}\label{eq:rays}
+ s\circ(Nt)=c^{N\nu}_{N\lambda,N\mu},\qquad
+ (Ms)\circ t=c^{M\nu'}_{M\lambda',M\mu'} .
+\end{equation}
+In fact each unit of weight at a vertex of dimension \(a\) contributes
+a column of height \(a\). The third partition is complemented in the
+central rectangle. Multiplying the weights by \(N\) repeats the columns,
+whereas multiplying the dimensions by \(M\) repeats the rows.
+Conjugation of all three partitions gives the second equality.
+\source{\lean{\lrdir/Skeleton/ReciprocalMonotoneProof.lean}{51}{initialThreeArmRay}
+and \lean{\lrdir/Skeleton/ThreeArmPositiveLR.lean}{72}{allPositivePairsHaveLRRealizations_threeArm}.}
+
+In Example~\ref{ex:three}, the entries on every arm are \(0,1,2\)
+for both vectors, and both central entries are three. The two
+rays agree. The common Euler square is
+\(3^2+3(1^2+2^2)-3(1\cdot2+2\cdot3)=0\).
+
+\subsection{The reductions used in the induction}
+We use stability in the sense of A.~D.~King~\cite{King}, with
+the following choice of sign. The weight of a representation of
+dimension vector \(v\) is \(\theta(v)=\sum_i\theta_i v_i\).
+A representation of weight zero for \(\theta\) is
+\defin{semistable} if every subrepresentation has weight at most zero.
+For \defin{stability} we require strict inequality for proper nonzero
+subrepresentations. We consider positive pairs for which the general
+source and target are stable for \(\sigma\) and \(\tau\), respectively.
+When both Euler squares are negative we call the pair
+\defin{stable negative}. Write
+\[
+ \defin{d_s}\coloneqq1-E(s,s),\qquad
+ \defin{d_t}\coloneqq1-E(t,t).
+\]
+The two stable quotients parametrize stable representations up to
+change of bases. They have dimensions \(d_s\) and \(d_t\), respectively.
+For instance, the orbit of a stable \(U\) has dimension \(\sum_i s_i^2-1\),
+since its endomorphisms are scalar. Subtraction from \(\dim\Rep(s)\)
+gives \(d_s\). The graded ring
+\(\bigoplus_{N\geq0}\SI(s)_{N\sigma}\) has this quotient as a dense
+open in its projective spectrum. Its Hilbert function at positive
+levels is the first ray in~\eqref{eq:rays}. Taking a sufficiently
+divisible Veronese subring gives a Hilbert polynomial of degree
+\(d_s\). Since the LR polynomial agrees with this count on those
+levels, it too has degree \(d_s\). The other side gives \(d_t\).
+The formal proof obtains the growth comparison directly.
+\source{\lean{\lrdir/Skeleton/ReciprocalTree.lean}{58}{source_lrDim_eq_eulerDegree_of_stable}.}
+
+In particular, the degree we seek belongs to the source even
+though it is the target vector that is multiplied by \(N\).
+The initial three-arm pair need not be stable. We use the following
+consequence of the decomposition of semi-invariant spaces.
+
+\begin{proposition}\label{prop:tree}
+Fix \(k>0\). Suppose the dimensions of the LR polytopes at smaller
+positive coefficients are at most \(D\), and \(d_s\leq B\) on
+stable negative three-arm pairs of coefficient \(k\). Then every
+LR polytope at coefficient \(k\) has dimension at most
+\[
+                       (k-1)\max\{1,D,B\}.
+\]
+\end{proposition}
+\begin{proof}
+Put \(A=\max\{1,D,B\}\). For every positive three-arm pair \((s,t)\)
+with \(j=s\circ t\leq k\) we prove
+\begin{equation}\label{eq:growth}
+              s\circ(Nt)=O\bigl(N^{(j-1)A}\bigr).
+\end{equation}
+The implied constant may depend on the pair. We induct on the sum
+of the entries of \(s\) and \(t\). If \(j=1\), the multiplicity-one
+theorem for the pairing gives \(s\circ(Nt)=1\) for all \(N>0\).
+Suppose \(j>1\).
+Positivity gives semistability on both sides at a general pair.
+Indeed, when \(C(U,W)\ne0\) we have \(\Hom_Q(U,W)=\Ext^1_Q(U,W)=0\).
+For a subobject \(W'\subseteq W\), the vanishing of \(\Hom_Q(U,W')\)
+gives \(E(s,\dim W')\leq0\). For a subobject \(U'\subseteq U\),
+restriction gives \(\Ext^1_Q(U',W)=0\), since every collection of
+off-diagonal blocks on \(U'\) extends to \(U\).
+Thus \(-E(\dim U',t)\leq0\).
+
+First suppose the general target is semistable but fails to be
+stable. It has a proper nonzero subrepresentation of weight zero.
+There are finitely many possible dimension vectors, and existence
+for each vector is a closed condition by projectivity of the
+Grassmannians. Thus some decomposition \(t=t_1+t_2\) with both
+parts nonzero satisfies
+\[
+                 E(s,t_1)=E(s,t_2)=0,\qquad \ext(t_1,t_2)=0 .
+\]
+Here we used the generic subrepresentation criterion of~\cite{Lean},
+which identifies occurrence of a subobject of dimension \(t_1\) in
+a general target with vanishing of this generic extension dimension.
+The vanishing persists for \(Nt_1,Nt_2\), as one sees by taking
+direct sums of a pair with vanishing extension space.
+
+Consequently every target of dimension \(Nt\) has a subobject of
+dimension \(Nt_1\). In adapted bases the matrix in~\eqref{eq:diff}
+is block triangular with square diagonal blocks. Its determinant
+factors. By determinantal spanning the complete space on the source
+is the span of products of the two smaller spaces. The converse
+inclusion follows by adding characters. Write \(j_i=s\circ t_i\).
+We obtain two inequalities,
+\begin{align}
+ s\circ(Nt)&\leq \bigl(s\circ(Nt_1)\bigr)\bigl(s\circ(Nt_2)\bigr),
+       \label{eq:product}\\
+ (j_1-1)+(j_2-1)&\leq j-1 .\label{eq:additive}
+\end{align}
+Indeed, products of basis elements span, giving~\eqref{eq:product}.
+In particular \(j_1,j_2>0\). At \(N=1\), choose bases with strictly
+increasing leading monomials \(u_1,\ldots,u_{j_1}\) and
+\(v_1,\ldots,v_{j_2}\). The products with leading monomials
+\[
+  u_1v_1<\dotsb<u_{j_1}v_1<u_{j_1}v_2<\dotsb<u_{j_1}v_{j_2}
+\]
+are independent, giving~\eqref{eq:additive}. In particular \(j_i\leq j\).
+Both smaller pairs have lower induction parameter. Their growth
+exponents add in~\eqref{eq:product}, and~\eqref{eq:additive} bounds
+the sum by \((j-1)A\). A split of the source gives the same inequalities
+by reciprocity, now factoring the determinants on \(\Rep(Nt)\).
+
+It remains to consider pairs stable on both sides. If \(E(s,s)\geq0\),
+the source quotient has dimension at most one, so the growth exponent
+is at most one. If \(E(t,t)\geq0\), two independently general stable
+targets have no nonzero morphisms between them. Indeed, such a morphism
+would be an isomorphism, whereas the evaluations of the \(j>1\)
+independent sections vary projectively. The Euler formula then gives
+\(\ext(t,t)=0\). Repeating the product argument shows
+that the level-\(N\) space is spanned by monomials in \(j\) sections.
+Its dimension is at most \(\binom{N+j-1}{j-1}\).
+Finally, for a stable negative pair, the LR realization bounds the
+exponent by \(D\) if \(j<k\), and the hypothesis bounds it by \(B\)
+if \(j=k\). This proves~\eqref{eq:growth}. Apply it to the first ray
+of~\eqref{eq:rays} and compare with the growth in
+Section~\ref{sec:compression}. The empty triple has dimension zero.
+\end{proof}
+\source{\lean{AFPublic/Shared/RepresentationTheory/Quiver/Reduction/GenericSplit.lean}{188}{circ_add_split_bounds},
+\lean{\lrdir/Skeleton/ReciprocalTree.lean}{168}{threeArm_rayGrowthUpperBound_of_terminal_bounds},
+\lean{\lrdir/Skeleton/ReciprocalTree.lean}{367}{reciprocalReduction_of_horizontalDictionaries}
+and \lean{\lrdir/Skeleton/ReciprocalReduction.lean}{130}{exists_lrDim_bound_of_terminal_bounds}.}
+
+\subsection{The estimate needed after reduction}
+The remaining task in Proposition~\ref{prop:tree} is to bound
+\(d_s\) when both Euler squares are negative. We will first remove
+common factors from the two systems of semi-invariants. In the
+resulting problem we can use both degrees.
+A pair is \defin{reduced} if it is stable negative, each dimension vector
+has positive entries with gcd one, and on each side the complete weight
+space at level one has constant gcd and every nonzero member is squarefree.
+On the quivers under consideration every positive pair has a realization
+of its two rays by an LR triple and its conjugate, as in~\eqref{eq:rays}.
+We call this the \defin{LR realization property} of the quiver.
+
+We also need the following condition on the two semistable opens.
+On the target there is an integral weight \(\theta\), zero on \(t\)
+and nonzero on each proper nonzero subdimension, with
+\[
+ \tau(v)<0\ \Longrightarrow\ \theta(v)<0,\qquad
+ \theta(v)\leq0\ \Longrightarrow\ \tau(v)\leq0
+ \qquad(0\leq v\leq t).
+\]
+The \(\theta\)-semistable open is nonempty and its complement has
+codimension at least two. We require the corresponding property on
+the other side after dualizing and reversing the arrows. We refer to
+these as the \defin{two open conditions}.
+
+\begin{proposition}\label{prop:min}
+Let \(k\geq4\). On reduced pairs of coefficient \(k\) with the LR
+realization property and the two open conditions,
+\(\min(d_s,d_t)\) is bounded in terms of \(k\).
+\end{proposition}
+
+We prove Proposition~\ref{prop:min} in Sections~\ref{sec:flags}--\ref{sec:trace}.
+The next section explains why this minimum suffices. For example,
+if we want to bound the larger degree in Example~\ref{ex:five},
+an estimate for the smaller one gives information about the counts
+for content \((3,2)\). We need to use those counts to control the
+degree for content \((2,2,1)\).
+
+\section{Recovering the source degree}\label{sec:transfer}
+
+\subsection{A uniform level}
+Suppose the bound in Proposition~\ref{prop:min} falls on \(d_t\).
+The reciprocal counts \(H(j)=(js)\circ t\) then belong to a finite
+list by Proposition~\ref{prop:compression}. We will bound \(d_s\)
+by one of these counts evaluated at a controlled index. This requires
+a uniform way to recognize semistability.
+
+For a representation space and a weight \(\theta\), let
+\(R_j=\SI(s)_{j\theta}\). We call its elements \defin{sections}
+of level \(j\). The union of the nonvanishing loci of
+all \(R_j\), \(j>0\), is the semistable open. A \defin{covering level}
+is an integer \(m>0\) for which \(R_m\) alone gives that open.
+Finite generation gives such a level for each fixed problem. Here
+both the quiver and the dimension vectors can vary.
+
+\begin{lemma}\label{lem:cover}
+On a three-arm quiver of positive width take \(s,t\) with
+\(E(s,t)=0\). On either side, suppose the dimensions of the
+Euler weight spaces at positive levels agree with the stretching
+function of an LR triple of positive coefficient and dimension
+at most \(D\). Then \(m=B_D!\) is a covering level on that side.
+\end{lemma}
+\begin{proof}
+We use the leading-term description in~\cite{Lean}.
+On a common matrix slice, the leading monomials at level \(j\)
+are indexed by the integral patterns of the corresponding triple
+at scale \(j\). Their exponents add under addition of patterns.
+The slice uses rectangular identity matrices along the arms and two
+variable matrices at the center, with the third frame fixed in reverse
+order. The triangular changes of basis force the ballot inequalities
+on the leading exponents. Restriction is injective, and the dimension
+equals the number of patterns, so every allowed exponent occurs.
+
+The triple obtained from the slice has the prescribed counts. Its
+dimension is determined by their growth. Thus Lemma~\ref{lem:subtract}
+applies with the same \(m\). Every leading monomial in degree
+\(j>2m\) is the leading monomial of a product from \(R_m R_{j-m}\).
+Successive cancellation in the finite-dimensional space \(R_j\) gives
+\(R_j=\Span(R_m R_{j-m})\). If some section is nonzero at a point,
+a sufficiently high power belongs to a degree in this range. At least
+one factor in \(R_m\) must then be nonzero there.
+\end{proof}
+\source{\lean{\lrdir/Skeleton/ThreeArmLifts.lean}{45}{ThreeArmShapeCertificate.leadingLifts},
+\lean{\lrdir/Skeleton/LeadingCover.lean}{85}{LeadingLifts.product_span} and
+\lean{\lrdir/Skeleton/ThreeArmProfileCovers.lean}{38}{threeArm_profileCovers_of_dim_le}.}
+
+The quantifier over \emph{every} such space is essential. Passing to
+a perpendicular category changes the quiver. For a character on the
+new quiver the extension-matrix substitution identifies its graded
+pieces with the corresponding pieces on the old quiver and pulls
+back nonvanishing tests. Thus the assertion that level \(m\) works
+for a given class of Hilbert functions descends. We can choose the
+function of interest \emph{after} the projections.
+
+\subsection{Testing extensions by traces}
+
+\begin{lemma}\label{lem:transfer}
+Let \((s,t)\) be stable negative on a quiver with the LR realization
+property. Suppose both vectors have full support and both spaces at
+level one have constant gcd. For fixed \(k=s\circ t>0\), a bound
+on \(d_t\) and a covering level \(m\) for \(\tau\) on the target
+give a bound on \(d_s\).
+\end{lemma}
+\begin{proof}
+Put \(H(j)=(js)\circ t\), \(r=H(m)\) and \(l=2r+2\).
+We explain the trace estimate of~\cite{Lean},
+\begin{equation}\label{eq:tracebound}
+             m^2(d_s-1)\leq H(lm).
+\end{equation}
+Take independent generic sources \(U_1,U_2\) of dimension \(ms\)
+and work over the field of their entries. In the target variables
+put \(A_i=A(U_i,W)\). For an arrow cochain \(\xi\) from \(U_1\)
+to \(U_2\), let \(J_\xi\) be the off-diagonal block in~\eqref{eq:diff}
+for the corresponding extension. The matrix of interest is
+\[
+        B_\xi=\adj(A_1)J_\xi\adj(A_2).
+\]
+We use two auxiliary results of the formal proof.
+\begin{enumerate}
+\item Modulo the two determinant equations on the semistable open,
+\(B_\xi\) is nonzero whenever \(\xi\) is not a boundary. The ideal
+obtained by taking the closure of this intersection is radical.
+\item Polynomial matrices \(G\) for which \(\tr(B_\xi G)\) has
+weight \(lm\tau\) for every \(\xi\) span all opposite matrix blocks
+at the generic point of each component.
+\end{enumerate}
+For the first fact, a splitting of the extension on every determinant
+chart would give a polynomial splitting by the two-equation calculation
+on the unstable locus. We describe that calculation in
+Section~\ref{sec:scalar}. For the second, it suffices to obtain
+all matrix values at one stable target. Indeed, each minimal component
+of the intersection used here dominates the target space. Thus a minor
+witnessing spanning at one target is still nonzero at its generic point.
+Choose a stable target with independent entries that avoids the
+countably many possible factors spanning one-dimensional character
+spaces. The gcd hypothesis on the source permits this choice, and
+the determinant in the source variables is squarefree.
+Its irreducible components each have a character space of dimension at
+least two. Multiplication of spaces of polynomials of dimensions \(a,b\)
+has image span of dimension at least \(a+b-1\), by ordering their
+leading monomials. Thus there are at most \(r-1\) components.
+The adjugate at a general point of each component has rank one.
+Here a twist of one means that we allow an additional factor of
+the determinant character in the transformation law for a matrix.
+The nonzero section provided by the covering level lets us increase
+the twist without losing any values at the chosen target.
+
+Start with a nonzero vector and take the spaces obtained by applying
+matrix values of increasing twist. If a proper space so obtained
+is preserved by the vertex projections, arrows and singular adjugate
+blocks, the corresponding entries of the inverse matrix from that
+space to its quotient have no poles. Indeed their numerators vanish
+on every determinant component, and the denominator is squarefree.
+The calculation in~\cite{Lean} scales across a cut in the acyclic
+ordering and varies one arrow to show that these polynomial entries
+vanish. Stability then excludes the proper space. Each enlargement
+by an adjugate accounts for the images of a whole new component,
+since the map has rank one on a dense open there. After at most
+\(r-1\) steps we can reach every vector. Acting on both sides of
+one rank-one map gives all matrix units at twist at most
+\(2(r-1)+1\). Increase to \(2r\). The two adjugates in \(B_\xi\)
+cost the two additional twists.
+
+At a minimal prime where \(B_\xi\) can be nonzero, both adjugates
+have rank one. Thus all the \(B_\xi\) there lie on a single matrix
+line. Choose one \(G\) whose trace pairing on each of the finitely
+many nonzero lines is nonzero. This is possible over the infinite
+coefficient field by the second fact. By the first fact the kernel
+of \(\xi\mapsto\tr(B_\xi G)\) lies in the space of boundaries.
+The dimension of the quotient by boundaries is therefore at most
+\(H(lm)\). The Euler formula gives the lower bound
+\(-E(ms,ms)=m^2(d_s-1)\) on that dimension.
+
+It remains to make the estimate uniform. By the LR realization
+property and Proposition~\ref{prop:compression}, fixing \(k\)
+and an upper bound on \(d_t\) leaves only finitely many functions
+\(H\). For each we need just one number,
+\[
+                     H\bigl((2H(m)+2)m\bigr).
+\]
+Choose a common upper bound \(E\) for these numbers. Then
+\eqref{eq:tracebound} gives \(d_s\leq 1+E/m^2\).
+\end{proof}
+\source{\lean{\lrdir/Skeleton/ReducibleDetector.lean}{58}{exists_oppositeTrace_detector},
+\lean{\lrdir/Skeleton/ReducibleDetector.lean}{214}{source_degree_le_of_gcdOne_trace_span},
+\lean{\lrdir/Skeleton/GcdOnePoles.lean}{78}{source_degree_le_of_bilateral_gcdOne}
+and \lean{\lrdir/Skeleton/GcdOnePoles.lean}{93}{source_bound_of_bilateral_gcdOne}.}
+
+\subsection{The order of the reductions}
+Fix \(k>0\) and assume the smaller positive coefficients have
+dimension at most \(D\). Suppose we have a bound \(C\) on the smaller
+degree for the reduced pairs with the LR realization property and
+the two open conditions. For \(k\geq4\) we take \(C\) from
+Proposition~\ref{prop:min}. We give the short argument for \(k\leq3\)
+in Section~\ref{sec:finish}.
+
+We use two reduction results of~\cite{Lean}.
+\begin{enumerate}
+\item Above a threshold depending on \(k,D\), a stable negative
+three-arm pair of coefficient \(k\) with large \(d_s\) gives a stable
+negative pair of the same coefficient with full support and both gcds
+one. Neither degree decreases. The LR realization property and the
+covering statements of Lemma~\ref{lem:cover} descend to its quiver.
+\item If both degrees of the resulting pair are above a threshold
+depending on \(k,D\), further reduction gives a reduced pair with
+the two open conditions and the LR realization property, again
+with the same coefficient and neither degree smaller.
+\end{enumerate}
+\source{\lean{\lrdir/Skeleton/ProfileReduction.lean}{122}{exists_bilateral_gcdOne_with_profiles},
+\lean{\lrdir/Skeleton/FreshAlgebraicModelReduction.lean}{37}{finishFreshAlgebraicReduction} and
+\lean{\lrdir/Skeleton/ProfileTerminal.lean}{97}{terminalBound_of_reduced_min}.}
+
+The operations are deletion of common zeros, reversal with duality
+and projection away from a boundary divisor. A fixed factor in a
+complete system gives such a divisor. The smaller-coefficient
+hypothesis controls imprimitive vectors. For example, dividing a
+nonprimitive target leaves the stability test on the source unchanged
+and decreases the coefficient in the relevant case. The projections
+use fewer vertices. In the second step one can also remove divisorial
+boundaries for the perturbed characters.
+
+Take \(T\) at least as large as \(C\) and both thresholds.
+If we start with \(d_s>T\), the first step gives a pair with
+\(d_t\leq T\). Otherwise the second step would give a reduced pair
+with both degrees greater than \(C\). By Lemma~\ref{lem:cover}
+the single level \(B_T!\)
+covers every possible target profile at this stage.
+Lemma~\ref{lem:transfer} now bounds the source degree of the first
+output and hence the original source degree. We need the minimum
+estimate after projection because the reciprocal degree can increase
+under projection.
+\source{\lean{\lrdir/Skeleton/ProfileTerminal.lean}{60}{source_bound_of_profile_descent}.}
+
+\section{Two flags from an ordered pair of solutions}\label{sec:flags}
+
+We turn to the estimate for the smaller degree. We will count
+subrepresentations of a general representation \(V\) of dimension
+\(s+t\). Three facts matter. There are at most \(k\) solutions,
+they can be permuted arbitrarily by varying \(V\), and two distinct
+solutions give a pair of flags. We begin with a case where one can
+see the first two facts by solving a quadratic equation.
+
+\begin{example}\label{ex:eigenlines}
+Take two vertices with two arrows from the first to the second,
+and put \(s=t=(1,1)\). A representation of either dimension is a
+pair of scalars. In the notation of~\eqref{eq:diff} we have
+\[
+ A(U,W)=\begin{pmatrix} W_1&-U_1\\ W_2&-U_2\end{pmatrix},
+ \qquad C(U,W)=U_1W_2-U_2W_1 .
+\]
+This polynomial has tensor rank two. Now give \(V\) the two arrows
+\[
+                   I_2,\qquad
+                   T_z=\begin{pmatrix}0&1\\z&0\end{pmatrix}.
+\]
+A subrepresentation of dimension \((1,1)\) consists of a line at
+each vertex. The identity forces the lines to agree. The second
+arrow then requires their common line to be an eigenline of \(T_z\).
+Since \(T_z(1,x)^{\mathsf T}=(x,z)^{\mathsf T}\), the solutions
+are parametrized by \(x^2=z\). At \(z\ne0\) the solution with
+parameter \(x\) has subobject \(U_x=(1,x)\) and quotient
+\(W_x=(1,-x)\). We obtain
+\[
+  \begin{pmatrix}
+  C(U_x,W_x)&C(U_x,W_{-x})\\
+  C(U_{-x},W_x)&C(U_{-x},W_{-x})
+  \end{pmatrix}
+  =\begin{pmatrix}-2x&0\\0&2x\end{pmatrix}.
+\]
+The two solutions merge at zero. A loop around zero interchanges
+them, or equivalently the automorphism \(x\mapsto-x\) fixes \(z\).
+The diagonal entries vanish to order one in \(x\), while \(z\)
+vanishes to order two. These are the orders we will meet again
+in the general calculation.
+\end{example}
+
+\subsection{The rank on the determinant divisor}\label{sec:chart-rank}
+In the example the Euler squares are zero and the two distinct
+lines have trivial intersection. We now fix a pair as in
+Proposition~\ref{prop:min}. It suffices to treat the case
+where both degrees exceed \(1+\binom{k-1}{2}\).
+The joint determinant is irreducible.
+Moreover, after possibly passing to the opposite quiver and interchanging
+the roles of the two vectors, the general point of \(C(U,W)=0\) has
+a morphism of rank vector \(b\) with
+\[
+ s=a+b,\qquad t=b+c,\qquad a,b,c\neq0.
+\]
+We have \(\ext(a,b)=\ext(b,c)=0\), the pair \((a,c)\) is positive and
+\begin{equation}\label{eq:small}
+ \ghom(a,b),\ \ghom(b,c)\leq (k-1)^2 .
+\end{equation}
+These are the determinant and rank results of~\cite{Lean}.
+\source{\lean{\lrdir/Skeleton/ReducedIrreducible.lean}{22}{detIrreducible_of_reduced},
+\lean{\lrdir/Skeleton/GraphVelocities.lean}{191}{interior_of_choose_two_lt} and
+\lean{\lrdir/Skeleton/InteriorLoss.lean}{93}{exists_interiorRank};
+the bounds~\eqref{eq:small} are
+\lean{\lrdir/Skeleton/InteriorLoss.lean}{107}{InteriorRank.hom_le}.
+The final argument does not use them.}
+
+Why is the determinant irreducible? A factorization decomposes
+its characters into smaller tests.
+In the formal proof, reducibility forces a cut among the tests across
+which a nonzero extension splits on every semistable chart.
+One adds complementary direct summands to the two tests, choosing
+them successively so that the completed determinants are coprime.
+This is possible since the systems have no fixed divisors.
+An extension extended by zero is still nonzero, since a boundary
+would restrict to a boundary in its original block. The splitting
+contradicts the same chart calculation used in Lemma~\ref{lem:transfer}.
+
+We explain the binomial coefficient. Put \(h=k-1\).
+Suppose that neither orientation gives the required rank at a
+general point of the divisor. Since both degrees exceed
+\(1+\binom h2\geq h\), the rank calculation in~\cite{Lean} gives
+an injective map in one orientation. Write the target as an extension
+of the quotient by the source. Fix the two diagonal blocks at their
+generic values and write \(Y\) for the upper right blocks.
+
+Expand the determinant in dual bases of the two spaces of
+semi-invariants. Evaluating at the source and its extension gives
+\[
+                       \sum_{i=0}^h x_i w_i(Y)=0 ,
+\]
+since the inclusion lies in the kernel of the matrix defining
+the determinant. Here \(x_i\) is the value of the
+\(i\)th source section and \(w_i\) that of the corresponding
+target section. The \(w_i\) have constant gcd.
+Order the bases so that \(w_0\ne0\).
+
+We use two facts about this extension chart proved in~\cite{Lean}.
+First, pulling back the extension along maps from the source \(U\)
+to the quotient \(V\) gives the connecting map
+\(\Hom_Q(U,V)\to\Ext^1_Q(U,U)\). Its \(d_s\) by \(d_s-1\)
+matrix has entries linear in \(Y\). The maximal minors span the
+same nonzero space as the first derivatives of the determinant
+in the source variables. Differentiating the expansion in its
+first argument thus puts a nonzero minor of degree \(d_s-1\)
+in the span of the \(w_i\) over the field of diagonal coefficients.
+Second, by moving the subrepresentation inside the fixed target
+and changing its bases we obtain derivations of the rational
+function field of the chart. They fix \(Y\) and every \(w_i\),
+and send diagonal coefficients to polynomials of degree at most
+one in \(Y\). The elements \(x_1,\dotsc,x_h\) are independent
+over the common constants of these derivations.
+\source{\lean{\lrdir/Skeleton/DerivativeObstruction.lean}{76}{interiorMixedComponent_or_derivativeObstruction},
+\lean{\lrdir/Skeleton/DerivativeGcd.lean}{150}{exists_target_connecting_presentation},
+\lean{\lrdir/Skeleton/GraphVelocities.lean}{154}{chartFiberCoordinates_of_no_interior}
+and \lean{\lrdir/Skeleton/ChartFiberCoordinates.lean}{55}{ChartFiberCoordinates.separatesOnFiber}.}
+
+We will use the following observation again in Section~\ref{sec:trace}.
+If a proper subspace of rows is stable under entrywise differentiation,
+its annihilator contains a nonzero row over the common constants.
+Indeed, the product rule shows that the annihilator is itself stable.
+Choose a nonzero row of least support in it and divide by a nonzero
+entry. Each derivative vanishes at this entry and has no new
+nonzero entries, so minimality forces the derivative to vanish.
+\source{\lean{\rtdir/Derivation/ConstantRelation.lean}{75}{exists_constant_annihilator}.}
+
+Starting with \(x=(x_1,\dotsc,x_h)\), we can choose \(h\) independent
+rows by successively differentiating. Row \(j\), counting from zero,
+requires at most \(j\) derivatives. Indeed, suppose that we have
+chosen \(j<h\) rows and every derivative of \(x\) of order at most
+\(j\), including \(x\) itself, belongs to their span. This span
+contains the first derivatives of every chosen row. By the product
+rule it is stable, so the observation gives a constant relation
+among the entries of \(x\), a contradiction.
+
+Apply the same operators to the full relation, including the term
+with \(w_0\). Since every derivation fixes the \(w_i\), we obtain
+an \(h\) by \(h+1\) matrix with \(w=(w_0,\dotsc,w_h)^{\mathsf T}\)
+in its kernel. Deleting the first column gives the invertible matrix
+just constructed. The signed maximal minors therefore form a
+nonzero multiple of \(w\). The multiplier is polynomial since
+the entries of \(w\) have constant gcd. Each differentiation raises
+the degree in \(Y\) by at most one. Row \(j\) therefore has degree
+at most \(j\), so every maximal minor has degree at most
+\[
+                      0+1+\dotsb+(h-1)=\binom h2 .
+\]
+This bounds the degrees of the \(w_i\) and hence \(d_s-1\),
+contrary to our assumption.
+\source{\lean{\rtdir/Derivation/ConstantWronskian.lean}{31}{exists_det_iterated_ne_zero_of_order_le},
+\lean{AFPublic/Shared/LinearAlgebra/Matrix/PrimitiveKernelDegree.lean}{46}{totalDegree_le_of_primitive_kernel_rows},
+\lean{\rtdir/MvPolynomial/FiberDegree.lean}{88}{FiberIndependent.totalDegree_le_choose_two}
+and \lean{\lrdir/Skeleton/FiberJets.lean}{112}{sourceDegree_le_choose_two_of_separatesOnFiber}.}
+
+For instance, take \(k=4\). We can choose the three rows in the form
+\[
+ \begin{pmatrix}
+    x_0 & x_1 & x_2 & x_3\\
+    D x_0 & D x_1 & D x_2 & D x_3\\
+    P x_0 & P x_1 & P x_2 & P x_3
+ \end{pmatrix},
+\]
+where \(D\) is one of the derivations and \(P\) is a derivation
+or a composition of two. Each term in a maximal minor uses one
+entry from each row, so its degree is at most \(0+1+2=3\).
+Thus the injective case gives \(d_s\leq4\). If both degrees are
+at least five, we have the required kernel, image and cokernel.
+
+We return to the rank vector \(b\). For a general source \(U\)
+of dimension \(s\) and a general target \(W\) of dimension \(t\),
+consider the quiver Grassmannians
+\[
+ \defin{G}\coloneqq\Gr_a(U),\qquad \defin{H}\coloneqq\Gr_b(W).
+\]
+Here \(\Gr_a(U)\) parametrizes collections of subspaces of dimensions
+\(a_i\) preserved by all arrows of \(U\).
+A tangent vector to a subrepresentation \(L\subset U\) is a morphism
+\(L\to U/L\), as follows by differentiating its graph.
+Thus~\eqref{eq:small} bounds the dimensions of the two general flag
+charts. It does not bound the number of independent regular one-forms
+over the constant field. Even a curve can have arbitrarily many.
+
+\subsection{The solutions and the marked one}
+Take a general representation \(V\) of dimension \(s+t\).
+A \defin{solution} is a subrepresentation of dimension \(s\).
+The expected dimension of this problem is zero. Indeed, the product
+of vertex Grassmannians has dimension \(\sum_i s_it_i\) and the
+arrows impose \(\sum_{\gamma:i\to j}s_it_j\) equations. The incidence
+variety over that product is a vector bundle, and the differential
+of the projection to the ambient representation is invertible when
+\(C(U,W)\ne0\). Positivity therefore makes the projection dominant
+and generically finite.
+The enumerative interpretation of the circle pairing is due to
+H.~Derksen, A.~Schofield and J.~Weyman~\cite{DSW}.
+We need only the following upper bound. On a graph chart, write
+\(U_i,W_i\) for the subobject and quotient at solution \(i\).
+For \(i\ne j\) the composite \(U_i\to V\to W_j\) is nonzero.
+For \(i=j\), the tangent calculation and generic separability give
+\(C(U_i,W_i)\ne0\). The evaluation matrix
+\((C(U_i,W_j))_{i,j}\) is diagonal of full rank and factors
+through a space of dimension \(k\). Hence there are at most \(k\) solutions.
+
+Mark one solution \(U_0\) and put \(W_0=V/U_0\).
+The other solutions will be called its \defin{partners}.
+Each partner gives a single map and hence two flags. Indeed,
+restrict the quotient map \(V\to W_0\) to \(U_i\). Its kernel
+is contained in the marked solution and its image in the marked
+quotient. The resulting exact sequence is
+\[
+ 0\longrightarrow
+ \underbrace{U_0\cap U_i}_{\subseteq U_0}
+ \longrightarrow U_i\longrightarrow
+ \underbrace{(U_i+U_0)/U_0}_{\subseteq W_0}\longrightarrow0 .
+\]
+Holding \(U_0,W_0\) fixed, we can ask how the two subspaces vary
+as we vary the extension between them.
+Figure~\ref{fig:flags} records why the same vector \(b\) occurs twice.
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1.65cm,y=0.76cm]
+\node (A) at (0,0) {\(U_0\cap U_i\)};
+\node (B) at (-1.6,1.35) {\(U_0\)};
+\node (C) at (1.6,1.35) {\(U_i\)};
+\node (D) at (0,2.7) {\(U_0+U_i\)};
+\node (E) at (0,4) {\(V\)};
+\draw (A)-- node[above left]{\(b\)} (B)-- node[above left]{\(b\)} (D);
+\draw (A)-- node[above right]{\(b\)} (C)-- node[above right]{\(b\)} (D);
+\draw (D)--node[right]{\(c\)} (E);
+\node at (0,-.55) {\(a\)};
+\end{tikzpicture}
+\caption{The bottom space has dimension vector \(a\).
+An edge gives the dimension vector of the corresponding quotient.
+The left chain gives a flag of \(U_0\) and a flag of \(V/U_0\).}
+\label{fig:flags}
+\end{figure}
+
+\subsection{Permuting the partners}
+To keep track of the solutions, let the entries of the ambient arrows
+be indeterminates. In Example~\ref{ex:eigenlines} we needed to adjoin
+\(x\) to \(\setC(z)\) to write the two solutions. In general we adjoin
+the coordinates of every solution. A permutation in the argument
+below is an automorphism of this field over the ambient entries.
+Take the normal closure \(K\) of the graph field over the ambient
+field and let \(K_0\) be the relative algebraic closure in \(K\) of
+the field generated over \(\setC\) by the entries of \(U_0,W_0\).
+We take relative differentials over \(K_0\).
+\begin{enumerate}
+\item There are \(n\) partners with \(1\leq n\leq k-1\).
+Every permutation of the partners is induced by an automorphism
+fixing the marked graph field and \(K_0\).
+\item The two flags have dimensions \(a,b\) and are jointly general
+in their flag charts. Their parameters, with the outputs \(U_0,W_0\)
+held fixed, give independent sets of tangent directions.
+\item The field fixed by the partner permutations is rational over
+\(K_0\), with parameters from the marked graph and the upper arrow blocks.
+\end{enumerate}
+\source{\lean{\lrdir/Skeleton/SymmetricMonodromy.lean}{91}{reduced_symmetric_monodromy},
+\lean{\lrdir/Skeleton/GeometricPartners.lean}{100}{geometric_partner_permutations},
+\lean{\lrdir/Skeleton/GenericCross.lean}{100}{generic_cross},
+\lean{\lrdir/Skeleton/CrossRank.lean}{43}{graph_difference_rank},
+\lean{\lrdir/Skeleton/OrderedGeneric.lean}{104}{exists_ordered_generic}
+and \lean{\lrdir/Skeleton/PartnerTrace.lean}{35}{rationalQuotient_of_fixed}.}
+
+We outline the ramification calculation behind the first two facts.
+In a basis adapted to a graph the arrows have blocks
+\(\left(\begin{smallmatrix}U&X\\0&W\end{smallmatrix}\right)\).
+Differentiating the change of graph produces \(A(U,W)\) in the
+lower left block. All other blocks give identity maps after elimination.
+Thus the Jacobian of the map forgetting the solution is, up to sign,
+\(C(U,W)\). For a second graph with difference \(D\), the graph equation
+is \(D(U+XD)=WD\), with vertex indices understood.
+In bases adapted to \(\ker D\) and \(\operatorname{im}D\), the two
+graphs have separate extension variables. At the generic critical
+point of the first graph the second graph is unramified. The proof
+uses primitivity of the critical equation in one of these sets of
+variables.
+
+Write \(\pi\) for the map forgetting the solution, \(d=C(U,W)\)
+for its critical equation and \(g\) for the equation of the branch
+image. The uniqueness of the critical graph gives a birational map
+of the critical divisor onto its image in characteristic zero.
+At a general critical point the differential along the divisor
+therefore surjects onto the tangent space of \(g=0\). The full
+differential is singular, so its image is that same tangent space.
+Thus \(g\circ\pi\) vanishes to order at least two along \(d=0\).
+An order \(e\) contributes at least \(e-1\) to the order of the
+Jacobian by the chain rule. Since the Jacobian has order one,
+we get \(e=2\).
+
+We must also account for the other graphs when two solutions
+coalesce. The integrality argument in~\cite{Lean} shows that all
+conjugate graphs stay in the chart at this valuation. It uses a
+change of splitting taking a difference entry \(z\) to \(z/(1+tz)\).
+A pole would give residue \(1/t\) for every nonzero scalar \(t\),
+contradicting a fixed polynomial relation after undoing the change
+of splitting. Now the two branches at the critical graph are
+interchanged by inertia, while every other graph is unramified
+and fixed. This gives a single transposition.
+\source{\lean{\lrdir/Skeleton/CriticalBranch.lean}{138}{critical_divisor_double},
+\lean{\lrdir/Skeleton/IntegralGraphs.lean}{60}{integral_of_chart}
+and \lean{\lrdir/Skeleton/BranchSwap.lean}{195}{inertia_branch_swap}.}
+
+To obtain all transpositions one must also exclude
+a system of blocks. In the formal argument every nontrivial intermediate
+field of the marked graph field over the ambient field contains a
+function with a simple pole at the critical prime. To see this,
+intersect the intermediate field with the chart polynomial ring.
+Implicit differentiation with respect to the ambient entries introduces
+at most a single Jacobian denominator. In the absence of such a pole,
+the intersection is stable under these derivatives. Give weight one
+to the arrow entries and zero to the graph coordinates. The Euler
+operator preserves the intersection, so we can take homogeneous parts.
+Each ambient derivative lowers weight by one. Weight-zero elements
+therefore have all derivatives zero and are constant. In positive
+weight, Euler's identity expresses the element in ambient coordinates
+by induction. Multiplying any element of the intermediate field by a
+suitable ambient polynomial makes it integral over the ambient ring,
+hence regular on the chart. Thus the intermediate field would be the
+ambient field itself.
+
+If the graph of conjugate swaps were disconnected, its components
+would form a nontrivial block system. The stabilizer of the component
+containing the mark contains the point stabilizer and every conjugate
+swap. Its fixed field would be strictly larger than the ambient field
+and unramified at the branch divisor. Pullbacks of its elements would
+have even order at the critical prime, excluding a simple pole. Hence
+the graph is connected.
+Transpositions along a connected graph generate the symmetric group.
+For the assertion about \(K_0\), use a collision of two partners
+away from the mark. The marked diagonal entries remain independent
+after specialization. Thus the valuation is trivial on the field
+they generate and on its relative algebraic closure. The branch swap
+preserves residues, hence fixes this closure pointwise. Conjugation
+gives the other partner swaps.
+\source{\lean{\lrdir/Skeleton/ChartDescent.lean}{68}{exists_critical_pole}
+and \lean{\lrdir/Skeleton/GeometricPartners.lean}{100}{geometric_partner_permutations}.}
+
+Specializing two colliding solutions shows that any relation on
+\((U_i,W_j)\), \(i\ne j\), vanishes at the generic point of the
+determinant. Hence the only relations are multiples of \(C\).
+The one-dimensional kernel of~\eqref{eq:diff} on this divisor now
+gives the claimed ranks. To check independence of the two flags we count the parameters
+of the ordered pair in the frame of the marked solution.
+Choosing the first flag adds \(\sum_i a_i b_i\) parameters and
+sets \(\sum_{\gamma:i\to j}a_i b_j\) arrow entries to zero in
+adapted bases. The net increase is \(E(a,b)\). The second flag
+likewise contributes \(E(b,c)\). Choosing the isomorphism between
+the two copies of the middle space adds \(\sum_i b_i^2\) parameters.
+The graph equation now determines the middle block of \(X\) on
+each arrow, removing \(\sum_{\gamma:i\to j}b_i b_j\) parameters.
+Altogether the change is
+\[
+           E(a,b)+E(b,c)+E(b,b)=E(s,t)-E(a,c)=0.
+\]
+We can recover all the original marked coordinates from this list.
+Since they are algebraically independent and the lists have the same
+size, the new coordinates are algebraically independent as well.
+The two flag charts use disjoint sets of these coordinates, each
+with its own diagonal representation. Hence the tangent directions
+over the two fixed diagonal representations are independent by
+separability.
+\source{\lean{AFPublic/Shared/RepresentationTheory/Quiver/Schofield/OrderedParameters.lean}%
+{75}{card_orderedVar} and
+\lean{\lrdir/Skeleton/OrderedGeneric.lean}{33}{ordered_independent}.}
+
+\subsection{What must be counted}
+A rational one-form over a ground field will be called
+\defin{regular} if it lifts to differentials over each valuation
+subalgebra containing the ground field. We use \defin{closed} in
+the sense of the exterior differential. For the trace argument it
+suffices that a form evaluate integrally on derivations preserving
+each discrete valuation ring. The stronger condition implies this
+by writing the lifted form as a sum of terms \(u\,dv\).
+
+For example, on a chart with coordinates \(z_j\), write a one-form
+as \(\sum_j f_j\,dz_j\). Closedness says that
+\(\partial_i f_j=\partial_j f_i\). It is this symmetry of the
+derivatives that will let us count forms in Section~\ref{sec:trace}.
+
+The two steps of the proof of Proposition~\ref{prop:min} run in
+opposite directions. In Sections~\ref{sec:scalar}--\ref{sec:curves},
+large degrees force many forms. In Section~\ref{sec:trace}, the
+permutations of the partners limit how many such forms we can have.
+
+More precisely, we construct \(p\) regular closed forms from the first
+flag and \(q\) from the second. At one partner each family is linearly independent
+over \(K_0\), and
+\begin{equation}\label{eq:degrees}
+           d_s\leq k-1+p,\qquad d_t\leq k-1+q .
+\end{equation}
+Transport to partner \(i\) gives families \(\alpha_{i,l}\) and
+\(\beta_{i,h}\). Their ranks over \(K\), say \(t_1,t_2\), are at most
+\(\ghom(a,b)\) and \(\ghom(b,c)\), respectively. At any one label
+their joint rank is \(t_1+t_2\), by the independence of the flag
+directions. The problem is to bound \(\min(p,q)\) over the smaller
+field. The distinction between the two fields is essential.
+On a line, for instance, \(dz,z\,dz,\ldots,z^l\,dz\) are independent
+over the constants and have rank one over the rational functions.
+These particular forms have poles at infinity. We will need regularity
+to obtain identities relating the different labels.
+
+Once we know \(\min(p,q)\leq R\), the estimate follows at once,
+\[
+                 \min(d_s,d_t)\leq k-1+\min(p,q)\leq k-1+R .
+\]
+For a first reading one can take~\eqref{eq:degrees} as given and
+continue with Section~\ref{sec:trace}.
+
+\section{Keeping the determinant fixed}\label{sec:scalar}
+\subsection{The derivative}
+Choose a stable source \(U\) with entries algebraically independent
+over \(\setQ\), in the general locus where \(f=C(U,-)\) is irreducible.
+Irreducibility here is a statement about a slice. In the formal proof
+one uses the joint irreducibility, absence of fixed divisors and
+primitivity to exclude a geometric factorization of the generic slice.
+Write \(A=A(U,W)\) and \(B=\adj(A)\). The projective map
+\(\Phi:U\mapsto[C(U,-)]\) has target of dimension \(k-1\).
+If \(J\) denotes the variation of \(A\), Jacobi's formula gives
+\[
+  d\Phi\colon\Ext^1_Q(U,U)\longrightarrow
+       \SI(t)_\tau/\setC f,\qquad
+  [J]\longmapsto[\tr(BJ)] .
+\]
+Orbit directions give multiples of \(f\), so the map is well defined.
+The source has dimension \(d_s\). It remains to produce at least
+\(\dim\ker d\Phi\) independent forms.
+
+Why should a deformation fixing the determinant produce a form?
+The hypersurface \(f=0\) stays fixed, but at a general point its
+matrix kernel is a line which can move. A column of the adjugate
+gives a vector on this line. We measure the motion by comparing
+the scalars needed to make this vector regular and nonzero on
+different charts.
+
+Let \(F\) be the function field of \(f=0\). Write \(R=\setC[\Rep(t)]/(f)\).
+We use the local rings \(R_P\) for primes \(P\) of \(R\) of height
+at most one whose generic points lie in the \(\tau\)-semistable open.
+Their preimages in the ambient polynomial ring have height at most two.
+Let \(S_P\subset F\) be their integral closures. Over \(F\) we have
+\(B=w\ell\) for a nonzero column \(w\) and a row \(\ell\).
+Choose \(c_P\in F^\times\) for which \(c_Pw\) has entries in \(S_P\)
+generating the unit ideal. Such scalings exist since these normalizations
+are fields or semilocal Dedekind domains.
+
+Choose a linear lift of the tangent classes to arrow variations.
+The independence of the entries of \(U\) permits us to prescribe their
+derivatives and extend to an absolute derivation of \(\setC\)
+by a transcendence basis. Fix the variables of \(W\). For a class in
+\(\ker d\Phi\), we have \(\delta f\in\setC f\), so the derivation
+descends to \(F\). This gives the linear map
+\begin{equation}\label{eq:log}
+ \defin{\kappa}\colon\ker d\Phi\longrightarrow
+ \frac{\prod_P F}{\Delta F+\prod_P S_P},\qquad
+ [J]\longmapsto\left[\left(\frac{\delta c_P}{c_P}\right)_P\right],
+\end{equation}
+where \(\Delta F\) denotes the constant families.
+
+\begin{lemma}\label{lem:inject}
+The map in~\eqref{eq:log} is injective.
+\end{lemma}
+\source{\lean{\lrdir/Skeleton/LogInjection.lean}{37}{exists_log_injection},
+\lean{\lrdir/Skeleton/RowResidue.lean}{33}{residue_of_log}
+and \lean{AFPublic/Shared/RepresentationTheory/Quiver/Schofield/ResidueSplitting.lean}{51}{ResidueSplitting.divisorial}.}
+
+\subsection{The singular branches}
+To prove Lemma~\ref{lem:inject} we first study the singular primes.
+At such a prime write \(\mathfrak m\) for the maximal ideal of
+\(R_P\). The local calculation in~\cite{Lean} shows that all entries
+of \(B\) vanish there and that \(f\) has a nondegenerate quadratic
+term on a transverse plane. We explain why the latter gives
+\(\mathfrak m S_P\subseteq\mathfrak m\), the conductor inclusion
+that will allow us to return from the normalization.
+
+Choose generators \(a,b\) of \(\mathfrak m\) coming from parameters
+of the two-dimensional regular local ring before imposing \(f=0\).
+Writing the equation in the square of the parameter ideal and
+changing generators so the coefficient of \(b^2\) is a unit gives
+\[
+                  b^2=c a^2+d ab,\qquad d^2+4c\in R_P^\times .
+\]
+We give a short variant of the argument in~\cite{Lean}. Put \(z=b/a\)
+and \(T=R_P[z]\). Then \(z^2-dz-c=0\), so \(T\) is finite over \(R_P\)
+and \(\mathfrak m T=aT\). The quotient \(T/aT\) is a quotient of
+the algebra over the residue field defined by this separable quadratic.
+It is therefore a product of fields. Each localization of \(T\) at
+a maximal ideal has maximal ideal generated by \(a\), so it is a
+discrete valuation ring. Hence \(T=S_P\). Finally
+\(aT=aR_P+bR_P=\mathfrak m\), as claimed.
+\source{\lean{\rtdir/MvPolynomial/LocalNode.lean}{31}{local_node_conductor}
+and \lean{\lrdir/Skeleton/ColumnConductor.lean}{39}{cofactor_conductor}.}
+
+If \(\kappa([J])=0\), we have a single \(h\in F\) with
+\(\delta c_P/c_P-h\in S_P\) for every \(P\). Put \(K=w(\delta\ell-h\ell)\).
+Since \(B=w\ell\ne0\) and \(AB=BA=0\), we have \(Aw=0\) and
+\(\ell A=0\). Differentiating the latter gives \((\delta\ell)A=-\ell J\).
+Thus \(AK=0\) and \(KA=-BJ\).
+\source{\lean{AFPublic/Shared/LinearAlgebra/Matrix/RowResidue.lean}{24}{adjugate_row}
+and \lean{AFPublic/Shared/LinearAlgebra/Matrix/RowResidue.lean}{41}{row_residue}.}
+
+Put \(v=\delta w+hw\). By Section~\ref{sec:common},
+\(\delta\) preserves \(S_P\). Thus every entry of
+\[
+ c_Pv=\delta(c_Pw)-(\delta c_P/c_P-h)c_Pw
+\]
+belongs to \(S_P\). Choose a row \(r\) over \(S_P\) with \(r(c_Pw)=1\). Since
+\(rB=\ell/c_P\), the product rule gives
+\[
+                   K=\delta B-(c_Pv)rB .
+\]
+The entries of \(\delta B\) are polynomial. Those of \(B\) lie
+in the conductor, since they vanish at singular primes and
+\(S_P=R_P\) at regular primes. Hence \(K\) has entries in \(R_P\).
+\source{\lean{AFPublic/Shared/LinearAlgebra/Matrix/RowResidue.lean}{65}{row_residue_mem}.}
+
+\subsection{Removing denominators}
+Write \(K=K_0/s_0\) modulo \(f\) with \(s_0\) coprime to \(f\).
+For polynomial matrices \(V_1,V_2\) we have
+\[
+ AK_0=fV_1,\qquad s_0 BJ+K_0 A=fV_2.
+\]
+Multiplication by \(B\) on the first equation and by \(A\) on the
+second gives \(K_0=BV_1\) and \(s_0J+V_1A=AV_2\).
+The last identity splits the variation after inverting \(s_0\).
+The regularity of \(K\) at the tested primes controls the possible
+poles of this splitting.
+
+The two-equation argument of~\cite{Lean} replaces the denominator by a
+power of a second determinant \(d\) coprime to \(f\). For a numerator
+\(V\) one must show \(\adj(A)V\in(f,d^N)\) entrywise.
+At a split destabilizing point the two equations have positive weights
+\(b,Nb\). The weights of the entries being tested are
+\((N+1)b+e\) with \(e\in\{-1,0,1\}\).
+They exceed \(b+Nb-2\). The local two-equation estimate shows that a
+nonzero residue of this weight must survive on the semistable locus.
+This contradicts local splitting there. Cancelling \(d^N\) gives the
+polynomial splitting. The equivariant calculation on the vertex and
+arrow blocks of~\eqref{eq:diff} then makes the original variation a
+change of bases. This proves Lemma~\ref{lem:inject}.
+\source{\lean{AFPublic/Shared/RepresentationTheory/Quiver/PairResidueSupport.lean}{177}{exists_semistable_pairSupport},
+\lean{\lrdir/Skeleton/FullChart.lean}{81}{full_chart_survival}
+and the column and residue splitting results of~\cite{Lean}.}
+
+\subsection{Two ways to count the forms}\label{sec:common}
+Lemma~\ref{lem:inject} says that a nonzero variation fixing the
+determinant always leaves a discrepancy among the local scalings of
+one column. We turn these discrepancies into a dimension bound.
+
+\begin{proposition}\label{prop:regular}
+The determinant field \(F\) carries at least \(\dim\ker d\Phi\)
+regular closed one-forms independent over \(\setC\).
+\end{proposition}
+
+The proof using Hodge symmetry and the formalized proof in
+Sections~\ref{sec:product}--\ref{sec:curves} share the same first step.
+They rejoin in Section~\ref{sec:passage}. Put \(m=\dim\ker d\Phi>0\),
+since the result is immediate for \(m=0\).
+Choose a basis of this kernel and let \(\delta_1,\ldots,\delta_m\)
+be the corresponding derivations of \(F\) from~\eqref{eq:log}.
+Let \(B_0\subset\setC\) be the common field of constants of the
+\(\delta_j\). It is algebraically closed by separability. Let \(L\)
+be generated over \(B_0\) by the coordinates of \(W\) in \(F\).
+Then \(F=L\setC\) and \(L,\setC\) are linearly disjoint over \(B_0\).
+Indeed, in a shortest dependence of \(B_0\)-independent elements of
+\(L\) over \(\setC\), normalize one coefficient to one. Differentiating
+gives shorter relations, so all coefficients belong to \(B_0\).
+
+Dividing \(f\) by a nonzero coefficient gives an equation over
+\(B_0\), since each \(\delta_j f\) is a scalar multiple of \(f\).
+\source{\lean{\rtdir/Derivation/ConstantModel.lean}{21}{Derivation.exists_constant_model}.}
+
+Here is why \(\delta_j\) preserves \(S_P\) in Lemma~\ref{lem:inject}.
+Automorphisms of \(\setC\) over \(B_0\) act on \(F\) fixing \(L\).
+Every invariant subspace of the complex span of \(L\) is spanned by
+its elements in \(L\). Indeed, intersect it with the span of any
+finite subset of a \(B_0\)-basis of \(L\). Uniqueness of reduced
+row echelon form forces all entries of the resulting basis matrix
+to lie in the fixed field \(B_0\).
+
+Let \(S\) be the normalization of \(R\). Its conductor in \(R\) is
+nonzero by finiteness of normalization and invariant since the
+automorphisms preserve \(R\). It therefore contains a nonzero
+\(b\in L\). Now \(S\subseteq b^{-1}R\) lies in the complex span of
+\(L\), so the same argument gives \(S=\operatorname{span}_{\setC}(S\cap L)\).
+Thus each \(\delta_j\) preserves \(S\) by acting on the coefficients.
+Localization gives the assertion for \(S_P\) by the quotient rule.
+\source{\lean{\rtdir/NormalizationDescent.lean}{25}{normalization_descent}
+and \lean{\rtdir/Branch/LocalVelocity.lean}{66}{local_coefficient_velocity}.}
+
+\subsection{A short proof using Hodge symmetry}\label{sec:hodge}
+On a smooth projective complex variety \(X\), Hodge symmetry gives
+\[
+             \dim H^1(X,\mathcal O_X)=\dim H^0(X,\Omega^1_X).
+\]
+We use the left side to count discrepancies. Concretely, on an affine
+open cover \((X_i)_i\), a class on the left is represented by regular
+functions \(u_{ij}\) on \(X_i\cap X_j\) with \(u_{ij}+u_{jh}=u_{ih}\)
+on triple intersections. Its class vanishes precisely when
+\(u_{ij}=a_i-a_j\) for regular functions \(a_i\) on \(X_i\).
+This is the \v{C}ech description of \(H^1\), since the intersections
+are affine.
+
+\begin{proof}[First proof of Proposition~\ref{prop:regular}]
+Take a projective closure of our hypersurface over \(B_0\), resolve it
+over \(B_0\) by H.~Hironaka's theorem, and extend scalars to
+\(\setC\). For the resolution see J.~Koll\'ar~\cite[Theorem~36]{Kol}.
+We obtain a smooth projective variety \(X\) with function field \(F\).
+The order of these operations matters. On an affine chart defined
+over \(B_0\), each \(\delta_j\) differentiates only the complex
+coefficients. In particular it preserves the chart ring and all
+its localizations by the quotient rule.
+
+At each prime divisor \(E\) of \(X\) record the integer
+\[
+                 n_E=-\min_{w_l\ne0}\operatorname{ord}_E(w_l).
+\]
+This is the order of the scalar needed to clear the poles of \(w\)
+and leave at least one entry a unit. Only finitely many \(n_E\)
+are nonzero. Since \(X\) is smooth, the divisor \(\sum_E n_E E\)
+has local equations \(c_i\in F^\times\) on an affine cover.
+Indeed, regular local rings are factorial~\cite[Tag 0AG0]{Stacks}.
+Thus \(c_i/c_j\) is a unit on \(X_i\cap X_j\), even at points where
+several entries of \(w\) vanish together.
+
+For \(\delta\) in the span of the chosen derivations put
+\[
+       u_{ij}(\delta)
+        =\frac{\delta(c_i/c_j)}{c_i/c_j}
+        =\frac{\delta c_i}{c_i}-\frac{\delta c_j}{c_j}.
+\]
+These functions are regular on the overlaps and their sums telescope.
+They define a linear map \(\ker d\Phi\to H^1(X,\mathcal O_X)\).
+Suppose the class vanishes. Writing \(u_{ij}=a_i-a_j\) as above
+gives a single \(h\in F\) with
+\[
+                   \frac{\delta c_i}{c_i}-h=a_i
+                      \quad\text{on every }X_i .
+\]
+
+We check that the same \(h\) works at every branch tested
+in~\eqref{eq:log}. Let \(V\) be a localization of \(S_P\) at a
+maximal ideal. The case \(V=F\) imposes no condition. Otherwise
+\(V\) is a discrete valuation ring. Properness gives a center
+\(x\in X\) with \(\mathcal O_{X,x}\subseteq V\). The morphism to
+the projective closure factors through its normalization since
+\(X\) is normal. The chosen branch already
+gives a map from \(\operatorname{Spec}V\) to the normalization.
+The map through \(X\) agrees with it at the generic point, hence
+everywhere by separatedness. The image of \(x\) thus has local
+ring \(V\). Consequently
+\[
+                          V\subseteq\mathcal O_{X,x}\subseteq V .
+\]
+Thus \(x\) has codimension one. On a chart containing \(x\),
+the two scalars \(c_i\) and \(c_P\) have the same order, by the
+definition of \(n_E\). Their quotient is a unit of \(V\), so its
+logarithmic derivative lies in \(V\). We conclude that
+\(\delta c_P/c_P-h\in V\). Intersecting over the branches puts
+this difference in \(S_P\). By Lemma~\ref{lem:inject} the tangent
+class is zero.
+
+We have proved \(m\leq\dim H^1(X,\mathcal O_X)\). Hodge symmetry
+and degeneration of the Hodge to de Rham spectral sequence give
+\(m\) independent global one-forms on \(X\), all closed
+\cite[\S0.10, (0.10.7) and Theorem~0.10.3]{CDL}. They remain
+independent over \(\setC\) on restriction to the generic point.
+Every valuation ring of \(F\) containing \(\setC\) has a center
+on \(X\) by properness. Pulling the forms back to this ring gives
+the required regularity.
+\end{proof}
+
+\section{An obstruction on a product}\label{sec:product}
+
+We now give the second proof of Proposition~\ref{prop:regular}.
+The common correction \(h\) in~\eqref{eq:log} suggests a counting
+question. If a single rational function cannot remove all the poles,
+how many choices are needed so that one works near each point?
+We ask this on a product of \(m\) copies of the divisor.
+The independent classes force at least \(m+1\) choices. If there are
+only \(d\) independent forms, Section~\ref{sec:curves} supplies
+\(d+1\) choices. Comparing the two numbers gives \(m\leq d\).
+
+Let \(A_i\subset F\) be a finite family of affine \(\setC\)-algebras
+with fraction field \(F\), and take \(h_i\in F^m\) for \(m>0\).
+Use \(m\) independent copies of \(F\), with maps \(e_l\) to the
+fraction field of \(F^{\otimes m}\), the tensor product over \(\setC\).
+For \(y=(i_1,\ldots,i_m)\) write
+\[
+ B_y=\bigotimes_{l=1}^m A_{i_l},\qquad
+ H_y=\sum_{l=1}^m e_l(h_{i_l}).
+\]
+Call a list of rational vectors \(T_a\) a \defin{cover} if at every
+closed point of every product chart \(B_y\), at least one of the
+differences \(T_a-H_y\) has all entries regular there.
+
+\begin{lemma}\label{lem:cube}
+If the \(m\) columns of the array \((h_i)_i\) are independent in
+\(\prod_i F/(\Delta F+\prod_i A_i)\) over \(\setC\), then every
+cover has at least \(m+1\) members.
+\end{lemma}
+\begin{proof}
+Suppose \(m\) members suffice, allowing repetitions. For fixed \(y\),
+let \(I_a\subseteq B_y\) be the ideal of common denominators of the
+entries of \(T_a-H_y\). No maximal ideal contains their sum.
+Write \(1=\sum_a b_a\) with \(b_a\in I_a\). The vectors
+\(H'_y=\sum_a b_a T_a\) satisfy \(H'_y-H_y\in B_y^m\).
+
+Fix a base label \(o\) and final labels \(x_1,\dotsc,x_m\).
+For each factor \(r\) choose an order \(<_r\) of \(1,\ldots,m\).
+For a row-valued function \(G\) of the labels let \(D_iG\) be
+its change as label \(i\) goes from \(o\) to \(x_i\). During
+this change we set label \(r\ne i\) equal to \(x_r\) if
+\(i<_r r\), and to \(o\) otherwise. For \(m=2\) we choose
+one horizontal and one vertical edge independently.
+The solid arrows give the choice \(1<_1 2\) and \(2<_2 1\).
+\[
+\begin{tikzpicture}[baseline=-.5ex,scale=0.85]
+\node (a) at (0,-.8) {\((o,o)\)};
+\node (b) at (3,-.8) {\((x_1,o)\)};
+\node (c) at (3,.8) {\((x_1,x_2)\)};
+\node (d) at (0,.8) {\((o,x_2)\)};
+\draw[->,thick] (a)--(b);
+\draw[->,thick] (a)--(d);
+\draw[->,dashed] (b)--(c);
+\draw[->,dashed] (d)--(c);
+\end{tikzpicture}
+\]
+The determinant with rows \(D_iH'\) vanishes, since all differences
+belong to the span of \(T_a-T_1\) for \(2\le a\le m\).
+
+We now pair these determinants with duals of the independent classes.
+For each \(i\) choose linear functionals
+\(\lambda_{ia}\colon F\to\setC\) vanishing on \(A_a\) with
+\[
+   \sum_a\lambda_{ia}=0,\qquad
+   \sum_a\lambda_{ia}(h_{aj})=\delta_{ij}.
+\]
+These are the components of a dual functional on the quotient in
+the hypothesis. Apply \(\bigotimes_i\lambda_{i x_i}\) to
+\(\det(D_iG_j)_{ij}\) and sum over all final labels and all
+orders. Denote the result by \(P(G)\). We use only entries in
+the tensor product. For \(G=H\) the entries of the matrix are
+\(e_i(h_{x_i j}-h_{oj})\). Thus each choice of orders gives
+the determinant of the identity after pairing and summing over
+labels. Hence \(P(H)=(m!)^m\).
+
+We show that \(P(H')=P(H)\). By multilinearity it suffices to
+show that each term with at least one column from \(H'-H\)
+vanishes. We may take the columns in such a term to be products
+\[
+                  G_j(y)=\prod_i e_i(u_{ji}(y_i)).
+\]
+For a correction column we have \(u_{ji}(a)\in A_a\). Indeed, we
+expand its value on each chart into pure tensors and extend each
+factor by zero at other labels. For a column from \(H\) we take
+one summand, so all but one factor are identically one.
+
+For each \(i\), start with \(\prod_j u_{ji}(o)\) and change
+the arguments one at a time to \(a\) in order \(<_i\).
+Apply \(\lambda_{ia}\) to the change in the product when we
+switch argument \(j\). Sum over \(a\) and the orders in factor
+\(i\) to obtain \(M_{ij}\).
+Then
+\[
+                            P(G)=\det M .
+\]
+Indeed, in the determinant term \(\prod_i D_iG_{\pi(i)}\),
+group the factors by their field of origin. In field \(i\)
+we obtain the change at step \(\pi(i)\) in the order obtained
+by relabeling \(j\) as \(\pi(j)\). Relabeling permutes the
+orders in each field independently, giving \(\prod_i M_{i,\pi(i)}\)
+after pairing and summing.
+
+Replace one correction column of \(M\) by the sum of all columns.
+If all \(u_{ji}(a)\) in factor \(i\) belong to \(A_a\) for every
+\(a\), this sum is zero in row \(i\). Indeed, the changes telescope.
+Regularity kills the final product and \(\sum_a\lambda_{ia}=0\)
+kills the initial product. Otherwise some column from \(H\) uses
+factor \(i\) alone. This column vanishes outside row \(i\), so
+the cofactor of our replacement entry in that row is zero.
+Expansion along the replaced column gives \(\det M=0\).
+Thus \(0=P(H')=P(H)=(m!)^m\), a contradiction.
+\end{proof}
+\source{\lean{AFPublic/Shared/LinearAlgebra/ProductPairing.lean}{310}{CechCube.no_affine_product}
+and \lean{AFPublic/Shared/LinearAlgebra/CechCubeProjection.lean}{25}{CechCube.no_local_cover}.}
+
+\subsection{The local data for the adjugate}
+Take \(m=\dim\ker d\Phi>0\) and choose derivations
+\(\delta_1,\ldots,\delta_m\) representing a basis.
+At each branch of every \(S_P\), choose an entry \(w_l\) for which
+\(c_P w_l\) is a unit. The branch is a localization at a maximal
+ideal. The local representatives on a chart with this choice are
+\begin{equation}\label{eq:h}
+ h_{ij}=-\delta_j(w_l)/w_l .
+\end{equation}
+Indeed, their differences from the corresponding entries of
+\(\kappa\) are logarithmic derivatives of units, hence regular there.
+We use smooth affine charts of the normalization around these branches,
+shrinking them as needed in the construction below. A finite list
+suffices by Noetherianity. If a combination of the columns admitted
+a common correction on the charts, it would admit the same correction
+at every branch, hence in each \(S_P\) by localization. This contradicts
+Lemma~\ref{lem:inject}. Thus Lemma~\ref{lem:cube} applies.
+
+\section{Fixed evaluations on auxiliary curves}\label{sec:curves}
+
+We continue the proof of Proposition~\ref{prop:regular} by interpolation.
+We may assume \(m=\dim\ker d\Phi>0\). Suppose the space of regular
+closed forms has dimension \(d<m\). We will construct a cover with
+\(d+1\) members, contradicting Lemma~\ref{lem:cube}. On each auxiliary
+curve we fix a set of evaluation points. At every product point
+some determinant of evaluations is nonzero, but the choice can
+depend on the point and the curve. We will form \(d+1\) weighted
+sums of products of determinants. At each product point one of
+these sums will work on all the curves at once.
+
+\subsection{Separating the moving coefficients}\label{sec:parameters}
+Recall from Section~\ref{sec:common} that \(L\) is the field of
+the fixed coordinates over \(B_0\), and that \(F=L\setC\).
+Only finitely many complex coefficients occur in expressions for the
+entries of \(w\) over \(L\). Choose a transcendence basis \(u_1,\dotsc,u_r\)
+for the field they generate over \(B_0\). We need only the values
+of our derivations on these parameters.
+
+We use the following observation about fields \(\kappa\subseteq A\subseteq E\)
+of characteristic zero. Every \(\kappa\)-derivation \(A\to E\) extends to
+\(E\). Indeed, a transcendence basis of \(A/\kappa\) extends to one of
+\(E/\kappa\). Their differentials are bases of the corresponding spaces of
+differentials, by separability. Thus
+\[
+             E\otimes_A\Omega_{A/\kappa}\longrightarrow\Omega_{E/\kappa}
+\]
+is injective. We extend the linear functional given by the derivation
+from the image to the whole space of differentials. Moreover, two derivations agreeing
+on \(A\) agree at each element algebraic over \(A\), as we see by
+differentiating its minimal polynomial.
+
+For each \(i\), let \(B_i\) be the algebraic closure inside \(\setC\)
+of the field obtained by adjoining the other parameters to \(B_0\).
+The coefficients lie in a finite extension \(F_i\) of \(B_i(u_i)\)
+inside \(\setC\). Choose a \(B_i\)-derivation of \(F_i\) taking
+\(u_i\) to one and extend it to \(\setC\). Since \(L\) and \(\setC\)
+are linearly disjoint over \(B_0\), it extends to a derivation \(Z_i\)
+of \(F\) fixing \(L\). On the entries of \(w\) we get
+\[
+ \delta_j w=\sum_{i=1}^r\delta_j(u_i)Z_i w .
+\]
+Indeed, the two derivations agree on \(L\) and the \(u_i\).
+The entries are algebraic over \(L(u_1,\dotsc,u_r)\).
+\source{\lean{\rtdir/Derivation/FieldLift.lean}{26}{exists_field_extension},
+\lean{\rtdir/Derivation/ChartDirections.lean}{64}{chart_expansion}
+and \lean{\rtdir/Derivation/ParameterDirections.lean}{28}{parameter_expansion}.}
+
+Normalize the projective line over \(B_i\) in \(F_i\) and extend
+scalars to \(\setC\). We get a curve \(C_i\) with parameter \(z\)
+and a marked point \(P_i\) at which \(z=u_i\). The original embedding
+of the coefficient field in \(\setC\) specifies the point.
+The independent copy of the coefficients on \(C_i\) gives a column
+\(\widetilde w\) on the curve over \(F\) satisfying
+\[
+ \widetilde w(P_i)=w,\qquad
+ (\partial_z\widetilde w)(P_i)=Z_i w .
+\]
+The parameter is unramified at the mark since the branch values
+are algebraic over \(B_i\) and \(u_i\) is transcendental over \(B_i\).
+
+On the two affine opens over the \(z\)-line and the \(z^{-1}\)-line
+use the fractional ideals generated by the lifted entries.
+These are invertible on the smooth curve and agree on the overlap.
+We use two extension facts proved in~\cite{Lean}. The line extends
+over valuation subalgebras of \(F\) containing \(\setC\).
+Also, on a neighborhood of each tested branch one can choose
+presentations on both opens for which the entry selected
+in~\eqref{eq:h} generates at the mark. For the latter assertion the
+ratios \(w_j/w_l\) are regular at the branch. Descent of normalization
+to the fixed field lets one write these ratios using coefficients
+that lift to the curve, with denominators still units at the mark.
+There are only finitely many curves, so we take common neighborhoods.
+\source{\lean{\rtdir/Derivation/MarkedDirections.lean}{19}{ParameterCurve.marked_directions},
+\lean{\rtdir/Branch/SimultaneousCover.lean}{24}{simultaneous_marked_cover}
+and \lean{\rtdir/Derivation/ColumnCurve.lean}{27}{column_curve_differentials}.}
+
+\subsection{Why the line extends}
+We include the argument for the first extension fact since the
+valuation ring need not be Noetherian. Let \(A\) be a valuation
+subalgebra of \(F\) with fraction field \(F\), and \(U\) the ring of
+one affine curve chart. After clearing denominators on the generic
+fiber, contract the ideal to \(I\subseteq S=A\otimes_{\setC}U\).
+The quotient \(S/I\) is torsion-free over \(A\).
+
+First \(I\) is finitely generated. Pull it back to a polynomial ring
+and homogenize. In each degree the quotient is finite torsion-free
+over \(A\), hence free, so the homogeneous piece of the ideal is a
+summand of a finite free module. Lift homogeneous generators of the
+reduced ideal over the residue field. They generate modulo the maximal
+ideal in each degree. Indeed, the coefficients of a polynomial reducing
+to zero have a common factor in that maximal ideal, chosen among
+the coefficients by total divisibility. Saturation permits division
+by that factor within the ideal. Apply Nakayama's lemma in each degree
+and dehomogenize.
+
+For a maximal ideal \(\mathfrak m\subset S\) put
+\(\mathfrak p=\mathfrak m\cap A\). Total divisibility and saturation
+give \(I\cap\mathfrak p S=\mathfrak p I\). In the local ring of
+the fiber the ideal is principal, since the curve remains smooth
+after extending the ground field. A generator lifts to a generator
+of \(I_{\mathfrak m}\), again by Nakayama. Thus the contraction is
+invertible. Contraction commutes with localization on the overlap
+by clearing denominators. For fractional ideals one first uses a
+common multiplier on the overlap, then powers of the parameter on
+the two charts. These powers are units on the overlap, so undoing
+the changes of trivialization gives compatible extensions.
+\source{\lean{\rtdir/Derivation/FrameExtension.lean}{48}{extendsAt_of_chartModels}.}
+
+\subsection{The equations imposed by the lines}
+Fix one curve and write \(U,V,W'\) for the rings on the two opens
+and their intersection. We obtain these rings by taking integral
+closures of \(\setC[z]\), \(\setC[z^{-1}]\) and
+\(\setC[z,z^{-1}]\) in the function field. Since integral closure
+commutes with localization, \(W'=U[1/z]=V[z]\).
+Write \(FU\) for the scalar extension to \(F\), and similarly for
+the other rings. Choose generators \(g_j\)
+of the first ideal and dual elements \(g_j^*\) with
+\(g_j^*g_l\in FU\) and \(\sum_j g_j^*g_j=1\). Use primes for the
+second presentation. For a derivation \(X\) of \(F\) over \(\setC\)
+fixing the curve coordinates, put
+\[
+ \theta_U(X)=\sum_j g_j^* Xg_j,\qquad
+ \theta_V(X)-\theta_U(X)=
+ \sum_{j,l} ((g'_j)^*g_l)\,X(g_l^*g'_j).
+\]
+The second identity follows by the product rule. Both cross products
+on its right belong to \(FW'\). Project the difference onto the
+coordinates of \(W'/(U+V)\) after scalar extension. Only finitely many
+coordinates occur. Indeed, take generators of \(U\) over
+\(\setC[z]\). Their Laurent multiples span \(W'\), and for each
+generator \(g\) we have \(z^{-j}g\in V\) for all sufficiently large
+\(j\). This leaves only finitely many negative powers modulo \(U+V\).
+\source{\lean{\rtdir/CurveSections/LaurentBounds.lean}{96}{laurent_bounds}
+and \lean{\rtdir/CurveSections/NormalizedCharts.lean}{37}{normalized_charts}.}
+
+Each coordinate gives a regular closed form on \(F\).
+For closedness note that
+\[
+ Xg_j^*+g_j^*\theta_U(X)=\sum_l g_l^*X(g_l g_j^*),\qquad
+ Yg_j-g_j\theta_U(Y)=\sum_l g_lY(g_l^*g_j).
+\]
+These expressions lie in dual ideals. Multiply them, sum over \(j\)
+and alternate in \(X,Y\). This gives \(d\theta_U(X,Y)\in FU\).
+The analogous expression belongs to \(FV\), so projection kills
+the curvature. A change of generators on one open contributes a
+term regular on that open by the cross product formula. Thus we can
+use the extensions over valuation rings in the same formula.
+Expanding the cross products in curve coordinates gives a lift of
+the projected form to each valuation ring, proving regularity.
+
+At a complex point \(y\) of a product chart we take the product of
+the \(m\) lines, one from each factor. Its connection coefficients
+are sums by the product rule. We explain what we can evaluate at
+\(y\). Individual fractional generators may have poles. Instead,
+specialize the matrix of all products of a dual generator and a
+generator, using both presentations. Its two diagonal blocks have
+trace one, and all its two-by-two minors vanish. Thus it still has
+rank one over the curve field. Factoring it as a column times a row
+recovers the dual generators and generators on the fiber. The two
+trace identities and the regularity of the cross products ensure
+that they describe the same line on the overlap.
+
+We need a single map
+\begin{equation}\label{eq:constraints}
+ \beta_y:\Der_{k_0}(\setC)\longrightarrow\setC^d
+\end{equation}
+whose kernel makes all the projected differences zero on all curves.
+Here \(k_0\) is a countable algebraically closed field independent of
+\(y\). It contains fields of definition for the curves, parameters
+and marks. Expand each cross product as \(\sum_\nu a_\nu v_\nu\),
+where the \(a_\nu\) belong to the base chart and the \(v_\nu\) are
+functions on the curve overlap. Include fields of definition for
+these finitely many functions in \(k_0\). The lift \(Y\) of a
+derivation \(D\) over \(k_0\) fixing the curve coordinates then gives
+\[
+  Y\left(\sum_\nu y(a_\nu)v_\nu\right)=
+       \sum_\nu D(y(a_\nu))v_\nu .
+\]
+This identifies the difference of the connection coefficients on
+the fiber with the evaluation of the cross product formula.
+
+An arbitrary rational expression for a basis form may have a pole at \(y\). On each smooth
+chart take the absolute differentials given by the cross products.
+Their relative images embed in the generic differentials by smoothness.
+On the span of these images choose a linear section back to absolute
+expressions on the chart, extending it linearly to the full space of
+generic differentials. Apply this section to a fixed basis of the
+\(d\) regular closed forms. All expressions for the projected forms
+in that basis now hold on the chart up to sums of multiples of
+\(dc\), \(c\in\setC\), by the exact sequence of differentials.
+Include the finitely many such \(c\)'s in \(k_0\).
+For \(D\in\Der_{k_0}(\setC)\) evaluate \(a\,db\) as
+\(y(a)D(y(b))\) in each factor. The \(d\) sums of the evaluated
+basis expressions give~\eqref{eq:constraints}.
+\source{\lean{\rtdir/Derivation/CurveDifferential.lean}{26}{LineFrame.curve_differentials},
+\lean{\rtdir/Derivation/SpecializedFrame.lean}{24}{specialized_frame}
+and \lean{\rtdir/Derivation/SpecializedDerivative.lean}{21}{specialized_derivative}.}
+
+\subsection{Sections and their derivatives}\label{sec:sections}
+Twist the product line by a sufficiently large multiple of the
+fiber over infinity. On the two opens the modules of sections are
+then \(I_0,z^M I_\infty\). We need three facts about their intersection.
+It is finite projective over the product chart, commutes with
+specialization and maps onto the fiber at the mark. Its rank is
+positive and depends only on the curve and twist.
+
+Reduction modulo \(z\) gives both estimates we need. The quotient
+\(U/zU\) is finite dimensional since \(U\) is finite over \(\setC[z]\).
+Put \(L_h=U\cap z^hV\) for \(h\geq 0\). Reduction gives an injection
+\[
+             L_{h+1}/zL_h\ \lhook\joinrel\longrightarrow\ U/zU.
+\]
+Indeed, if \(zu\in L_{h+1}\) with \(u\in U\), then \(u\in z^hV\).
+Also \(L_0=\setC\). Every valuation ring over \(\setC\) contains
+\(z\) or \(z^{-1}\), hence contains \(U\) or \(V\) by integral
+closedness. Their intersection \(U\cap V\) therefore lies in the
+integral closure of \(\setC\), which is \(\setC\).
+Induction now gives finite dimensionality of every \(L_h\).
+
+For the second estimate, lift a basis of \(U/zU\) to \(U\) and
+let \(B\) be its span. Choose \(h\) large enough that \(B\subset z^hV\).
+Then \(W'=U+z^hV\). In fact, for \(u\in U\) and \(j>0\), write
+\(u=b+zu'\) with \(b\in B\) and \(u'\in U\). Modulo \(z^hV\)
+we can replace \(z^{-j}u\) by \(z^{1-j}u'\). Repeating leaves an
+element of \(U\).
+\source{\lean{\rtdir/CurveSections/FiniteRemainder.lean}{22}{finite_remainder},
+\lean{\rtdir/CurveSections/BoundedPoles.lean}{49}{bounded_poles}
+and \lean{\rtdir/CurveSections/LaurentSplit.lean}{24}{laurent_split}.}
+
+\goodbreak
+We use the same observation twice. Suppose \(I+J\) is projective
+over the base ring. Split the addition map to write
+\(x=p(x)+q(x)\) linearly, with \(p(x)\in J\) and \(q(x)\in I\).
+Then \(p(I)\) and \(q(J)\) lie in \(I\cap J\). Thus
+\[
+             I\oplus J\longrightarrow I\cap J,\qquad
+             (a,b)\longmapsto p(a)+q(b)
+\]
+retracts the diagonal inclusion.
+\source{\lean{AFPublic/Shared/LinearAlgebra/ProjectiveIntersection.lean}{25}{Submodule.split_sum}
+and \lean{AFPublic/Shared/LinearAlgebra/ProjectiveIntersection.lean}{48}{split_intersection}.}
+
+First take \(I=U\) and \(J=z^lV\) over \(\setC\). Let \(R\)
+be the product chart ring or a localization of it. Linear
+disjointness lets us extend \(p,q\) linearly over the product field
+on the span of \(I+J\). For \(x\in RI\cap RJ\), compute \(p(x)\)
+using the expression in \(RI\) and \(q(x)\) using the one in \(RJ\).
+Both belong to \(RL_l\), so \(RI\cap RJ=RL_l\).
+\source{\lean{AFPublic/Shared/FieldTheory/LinearDisjointProjection.lean}{21}{extend_linearMap}
+and \lean{\rtdir/CurveSections/ChartBound.lean}{50}{chart_bound}.}
+
+Now take \(I=I_0\) and \(J=z^M I_\infty\) over \(R\). Choose \(l\)
+so that \(z^{-l}g_j\in I_\infty\) for each first generator, by
+clearing the poles of \((g'_i)^*g_j\). For \(M\ge h+l\) the first
+generators are global sections. They generate the line at the
+mark, so evaluation there is surjective. They also generate the overlap module,
+so splitting their coefficients by \(W'=U+z^hV\) gives
+\(I+J=I_0|_{W'}\). The same \(M\) works after enlarging \(R\),
+and we take a common \(M\) over the finitely many product charts.
+\source{\lean{\rtdir/CurveSections/FrameSplit.lean}{37}{uniform_frame_split}.}
+
+All three modules are projective over \(R\), since each is a summand
+of a finite sum of copies of its chart ring, itself free over \(R\).
+The retraction gives projectivity of \(I\cap J\). For finiteness,
+choose \(n\) so that \(z^{-n}g_j^*z^Mg'_i\) is regular on the
+second open for all \(i,j\). Then \(g_j^*s\in RL_n\) for each
+section \(s\). Thus \(s=\sum_j g_j(g_j^*s)\) lies in a fixed finite
+submodule of \(I\). Interchanging the opens gives one in \(J\).
+The retraction maps their direct sum onto \(I\cap J\).
+\source{\lean{\rtdir/CurveSections/FrameBound.lean}{24}{frame_bound}
+and \lean{AFPublic/Shared/LinearAlgebra/ProjectiveIntersection.lean}{60}{projective_intersection}.}
+
+For any ideal \(\mathfrak m\) of \(R\) the same decomposition gives
+\(\mathfrak m I\cap\mathfrak m J=\mathfrak m(I\cap J)\).
+Two lifts agreeing modulo \(\mathfrak m\) on the overlap differ by
+an element of \(\mathfrak m I+\mathfrak m J\). Correcting each lift
+by its own summand gives a common lift. Hence the intersection
+commutes with specialization. Clearing base denominators identifies
+the generic section spaces, which proves the rank assertion.
+\source{\lean{\rtdir/CurveSections/UniformSections.lean}{28}{uniform_sections},
+\lean{\rtdir/CurveSections/IdealIntersection.lean}{21}{ideal_smul_intersection},
+\lean{\rtdir/CurveSections/SectionSpecialization.lean}{25}{LineFrame.section_specialization}
+and \lean{\rtdir/CurveSections/SectionSpan.lean}{63}{section_span}.}
+
+Fix a product point \(y\). On each specialized curve let \(D\in\ker\beta_y\)
+act on the coefficients, fixing \(z\) and the model over \(k_0\).
+The resulting derivation \(Y\) preserves the two chart rings and
+commutes with evaluation at the mark. By construction
+\(\theta_V(Y)-\theta_U(Y)=a+b\) with \(a\in U\), \(b\in V\).
+Put \(c=\theta_U(Y)+a=\theta_V(Y)-b\). Then
+\[
+                  s\longmapsto Ys-cs
+\]
+preserves the full space of sections. Indeed, in the first presentation
+\[
+ g_i^*(Ys-cs)=\sum_j (g_i^*g_j)Y(g_j^*s)-a(g_i^*s).
+\]
+On the other open use \(z^{-M}s\) and \(-b\), since \(Yz=0\).
+In a local generator the operator has the form \(f\mapsto Yf+rf\)
+with \(r\) regular. This last assertion follows by applying the
+operator to the generator itself.
+\source{\lean{\rtdir/Derivation/ProductConnection.lean}{111}{LineFrame.product_transition}
+and \lean{\rtdir/CurveInterpolation/FixedProduct.lean}{25}{fixed_product_fiber}.}
+
+\subsection{Evaluation at the mark and at moving samples}\label{sec:moving}
+Fix one curve and write \(r\) for the rank. Since \(U\) is finite
+over \(\setC[z]\), it has dimension one and every value of \(z\) is
+taken at some point of the first open. Choose points
+\(p_1,\dots,p_{r-1}\) there with \(z(p_l)=x_l\), and put \(p_0\) for
+the mark. The values \(x_l\) are left free for now. On a fiber let
+\(A\) record the values of a basis of sections at \(p_0,\dots,p_{r-1}\)
+in local generators.
+\source{\lean{\rtdir/Branch/NormalizedCurve.lean}{93}{MarkedFrames.Normalized.curve}.}
+
+Enlarge \(k_0\) by the coefficients of integral equations of the
+first chart generators over \(\setC[z]\), and let \(D\in\ker\beta_y\)
+satisfy \(Dx_l=0\). The values of the generators at \(p_l\) are
+roots of monic polynomials with coefficients in \(k_0[x_l]\), so
+\(D\) kills them. Since
+\(Y\) kills the generators, it commutes with evaluation at \(p_l\).
+\source{\lean{\rtdir/Derivation/StableEvaluation.lean}{40}{commute_of_generators}
+and \lean{\rtdir/CurveInterpolation/MovingVelocity.lean}{117}{LineFrame.moving_velocity}.}
+
+We claim that \(A\) is invertible whenever all velocities of the
+\(x_l\) can be prescribed in \(\ker\beta_y\). Let \(S_j\) be the
+space of sections vanishing at \(p_0,\dots,p_j\). The mark imposes a
+condition by global generation, so \(\dim S_0<r\). Suppose
+\(S_j=S_{j-1}\neq0\) for some \(j\geq1\), and choose \(D\) with
+\(Dx_l=\delta_{lj}\). The operator \(s\mapsto Ys-cs\) preserves
+\(S_{j-1}\), since in a local generator it acts by \(Y\) plus a
+regular function and \(Y\) commutes with evaluation at the earlier
+points. The dual coordinates \(g_i^*s\) of \(s\in S_{j-1}\) generate
+a nonzero ideal \(I\subseteq U\). The formula for
+\(g_i^*(Ys-cs)\) in Section~\ref{sec:sections} shows that \(Y\) preserves \(I\).
+Over a field of characteristic zero a derivation preserves the
+minimal primes over a stable ideal. Since \(I\) vanishes at \(p_j\)
+and \(U\) has dimension one, the maximal ideal of \(p_j\) is such a
+minimal prime. Yet \(Y(z-x_j)=-1\), a contradiction. Hence each point
+lowers the dimension, \(S_{r-1}=0\), and \(A\) is invertible.
+\source{\lean{\rtdir/Derivation/StableIdeal.lean}{25}{minimalPrime_stable},
+\lean{\rtdir/CurveSections/MovingRows.lean}{35}{LineFrame.vanishing_eq_zero}
+and \lean{\rtdir/CurveSections/MovingRows.lean}{106}{LineFrame.rows_injective}.}
+
+\subsection{From moving samples to a cover}
+For each curve \(i\) and each \(1\le a\le d+1\) we choose values
+\(x_{ail}\), \(1\le l<r_i\), all jointly algebraically independent
+over \(k_0\). A block consists of the values with a common index
+\(a\), across all curves.
+
+The differentials \(dx_{ail}\) are linearly independent in
+\(\Omega_{\setC/k_0}\). To see this, complete the values to a
+transcendence basis. The corresponding partial derivatives extend to
+\(\setC\) by separability and pick out the coefficients in any relation.
+Thus we may assign arbitrary velocities to the \(dx_{ail}\) and
+extend linearly to \(\Omega_{\setC/k_0}\). Composing this functional
+with the universal differential gives the desired derivation \(D\).
+
+For each \(y\), we claim that on at least one block we can still
+prescribe all velocities with \(D\in\ker\beta_y\). Otherwise, for
+each block \(a\) choose a missing vector and realize it by \(D_a\)
+with zero velocities on all other blocks. The \(d+1\) vectors
+\(\beta_y(D_a)\) in \(\setC^d\) satisfy a nontrivial linear relation.
+Scale one nonzero coefficient to one. The same combination of the
+\(D_a\) lies in \(\ker\beta_y\) and realizes the missing vector on
+that block, a contradiction.
+\source{\lean{\rtdir/Derivation/PrescribedValues.lean}{36}{AlgebraicIndependent.exists_derivation}
+and \lean{\rtdir/Derivation/IndependentBlocks.lean}{22}{independent_blocks}.}
+
+On this block the evaluation matrix of every curve is invertible on
+the fiber at \(y\). Over the local ring at \(y\) the section module is
+free. Choose a basis and trivialize the line at each sample. By base
+change the determinant of the evaluation matrix is a unit. Cramer's
+rule gives a section \(s_i\) with value one at the mark and zero at
+the moving samples.
+
+Over the product field the sections vanishing at the moving samples
+form the line spanned by \(s_i\), since the evaluation matrix stays
+invertible. The section therefore defines the same generic line on
+every chart where the block works. We discard any block that works
+nowhere.
+\source{\lean{\rtdir/CurveInterpolation/FixedBasis.lean}{35}{fixed_basis}
+and \lean{\rtdir/CurveInterpolation/MovingLocal.lean}{65}{movingLine_proportional}.}
+
+For a nonzero section \(s_i\) of the generic line put
+\[
+ T_i=-\left.\frac{\partial_z s_i}{s_i}\right|_{P_i}
+\]
+in the fractional ideal description. A change of scale by a function
+of the product variables leaves \(T_i\) unchanged. Locally at the mark
+let \(g\) be the selected local generator lifted to the curve. Then
+\(s_i/g\) is a unit there, since its value is one. Hence
+\[
+ T_i+\left.\frac{\partial_z g}{g}\right|_{P_i}
+ =-\left.\frac{\partial_z(s_i/g)}{s_i/g}\right|_{P_i}
+\]
+is regular at the product point. The logarithmic derivative of \(g\)
+is \(Z_iw_l/w_l\) for its selected entry. The vector with components
+\(\sum_i\delta_j(u_i)T_i\) therefore differs from \(H_y\) by a regular
+vector, by~\eqref{eq:h}.
+We have produced a cover with at most \(d+1\leq m\) members.
+Lemma~\ref{lem:cube} gives the contradiction and proves
+Proposition~\ref{prop:regular}.
+\source{\lean{\rtdir/CurveJets/RegularLog.lean}{27}{BaseJet.regular_log},
+\lean{\rtdir/CurveJets/ProductLog.lean}{52}{MarkedFrames.common_correction},
+\lean{\rtdir/CurveInterpolation/MovingLocal.lean}{77}{LineFrame.moving_local_system},
+\lean{\rtdir/CurveInterpolation/MovingInterpolation.lean}{61}{CechCube.moving_interpolation},
+\lean{\rtdir/CurveInterpolation/MovingCover.lean}{52}{moving_systems_cover}
+and \lean{\lrdir/Skeleton/CurveInterpolation.lean}{52}{marked_covers_of_moving_samples}.}
+
+\subsection{Passage to the two flags}\label{sec:passage}
+We explain how to move the forms to the field of the first flag.
+With \(U\) fixed, choose \(L\in\Gr_a(U)\) general, embed \(U/L\)
+into the target vertex spaces and extend its arrows to a representation
+\(W\). The image graph, the isomorphism onto the image, the quotient
+arrows and the upper blocks are free parameters on a chart. The resulting
+\(W\) is general on \(C(U,-)=0\). Indeed, on the joint determinant
+divisor the general morphism has rank \(b\), so the construction
+recovers a general pair. One can omit a target coordinate occurring
+in the determinant to see that all other target coordinates remain
+independent after fixing the general source. Thus \(F\) embeds in
+a purely transcendental extension of the geometric flag field.
+
+Pullback preserves independence by separability. A regular closed
+form on \(L'(t_1,\dotsc,t_l)\) over the ground field comes from \(L'\).
+For each variable separately its coefficient of \(dt_j\) must vanish,
+since a rational differential on a projective line without poles is
+zero. Closedness now says that the remaining coefficients in a basis
+from \(L'\) have zero partial derivatives in every \(t_j\). Hence they
+lie in \(L'\). Regularity descends by specializing the free variables
+to zero successively, composing the resulting valuation with any
+valuation on \(L'\).
+
+It remains to change the constants. Write \(E\) for the flag field
+inside \(K\), and put \(B=\overline{K_0}\). To identify \(EB\)
+with the geometric flag field above, we must match the two general
+sources. Both \(B\) and the coefficient field \(\setC\) of the fixed
+divisor have transcendence degree the cardinality of the continuum
+over \(\setQ\). The entries of \(U_0\) and those of \(U\) are
+algebraically independent over \(\setQ\) in their respective fields.
+We match transcendence bases containing these entries and extend to
+algebraic closures. This identifies the fields and carries \(U_0\)
+to \(U\).
+
+The restrictions of \(\operatorname{Gal}(EB/E)\) to \(B\) have fixed
+field \(B\cap E=K_0\). Suppose a family of vectors is independent
+over \(K_0\) and conjugating the coefficients preserves its relations
+over \(B\). Then the family is independent over \(B\). Indeed, in a
+shortest nonzero relation we make one coefficient equal to one.
+Subtracting any conjugate gives a shorter relation, hence zero.
+All coefficients therefore lie in \(K_0\), a contradiction.
+
+We use this observation twice. First, for \(c_i\in B\) independent
+over \(K_0\), the columns \(\sigma\mapsto\sigma(c_i)\) are independent
+over \(K_0\) by evaluation at the identity. Conjugation permutes the
+rows, so the columns are independent over \(B\). Thus the rows span.
+Second, independent forms on \(E/K_0\) remain independent over \(B\)
+after pullback. Indeed, derivations extend by separability and kill
+\(B\), so pullback is injective. Conjugation fixes the pulled-back
+forms and acts only on the coefficients.
+\source{\lean{AFPublic/Shared/FieldTheory/Galois/OrbitSpan.lean}{25}{linearIndependent_of_invariant_relations}
+and \lean{\rtdir/Kaehler/ConstantIndependent.lean}{58}{independent_constant_extension}.}
+
+Write a regular closed form on \(EB/B\) as \(\sum_i c_i\eta_i\)
+with independent \(c_i\) as above and \(\eta_i\) defined over \(E\).
+The row span expresses each pulled-back \(\eta_i\) as a linear
+combination of conjugates. Hence it is regular and closed.
+Closedness descends since the bracket of two lifted derivations
+lifts their bracket.
+
+For regularity, extend a valuation ring \(A\) of \(E\) containing
+\(K_0\) to \(V\) in \(EB\). For \(x\in V\) choose \(a\in K_0\)
+so that \(a+y\) is a unit for every conjugate \(y\) of \(x\) in \(V\).
+Each excludes at most one value. Then all conjugates of \(1/(a+x)\)
+and \(x/(a+x)\) belong to \(V\). The row span puts both fractions
+in \(A[B]\). Thus we can clear the denominators of a lift over \(V\)
+by a unit \(s=\sum_j b_j a_j\) with \(a_j\in A\) and \(b_j\in B\)
+independent over \(K_0\). Now \(s\eta_i\) lies in the \(B\)-span of
+forms from \(A\). Since pullback preserves independence, comparison
+of coefficients gives a lift of every \(a_j\eta_i\) over \(A\).
+Some \(a_j\) is a unit, so \(\eta_i\) itself lifts. Taking a basis
+of the span of all the components over \(K_0\) gives at least as
+many independent forms as we started with.
+\source{\lean{\rtdir/Kaehler/ConstantClosed.lean}{46}{TensorClosed.of_lifts}
+and \lean{\rtdir/Kaehler/RegularDescent.lean}{74}{ValuativelyRegular.of_constant_extension}.}
+
+We get \(p=\dim\ker d\Phi\) forms from the first flag, with
+\(d_s-p\leq k-1\). Dualizing the arrows and exchanging source and
+target gives the second family on the other flag. The kernel in
+the dual problem describes the annihilator of the image in \(W_0\).
+This gives \(q\) and proves~\eqref{eq:degrees}.
+\source{\lean{\lrdir/Skeleton/IncidenceDominance.lean}{99}{TerminalDivisorBounds.logRecovery},
+\lean{\lrdir/Skeleton/LogRecovery.lean}{97}{LogRecovery.kaehler},
+\lean{\lrdir/Skeleton/KaehlerRecovery.lean}{72}{KaehlerRecovery.flag}
+and \lean{\rtdir/Kaehler/RationalDescent.lean}{85}{independent_regular_of_dominance}.}
+
+\section{Traces over the partners}\label{sec:trace}
+
+Return to the normal closure \(K\) and its field of constants \(K_0\).
+Our task is to bound the smaller of \(p,q\). Recall the distinction
+between the ranks \(t_1,t_2\) over \(K\) at one label and the sizes
+\(p,q\) of families independent over \(K_0\). In this section we use
+the other labels to pass from the former to the latter.
+
+\subsection{Exterior traces}
+Let \(\omega_{i,j}\) denote either \(\alpha_{i,l}\) or \(\beta_{i,h}\),
+using the same choice at all labels \(i\). For any \(h>0\),
+\begin{equation}\label{eq:exterior}
+               \sum_{i=1}^n
+               \omega_{i,1}\wedge\dotsb\wedge\omega_{i,h}=0 .
+\end{equation}
+Indeed, the sum is invariant under the partner permutations.
+Its coefficients in rational coordinates on the marked chart are
+therefore rational over \(K_0\). To see that each coefficient is zero,
+single out one of its differentials \(dt\) and treat the other
+coordinates as parameters. A nonzero rational differential \(r\,dt\)
+has a pole somewhere on the projective line. At a place above such
+a pole of order \(b\geq1\), the pullback has order
+\(-eb+e-1<0\), where \(e\) is the ramification index. To apply this
+calculation to an exterior form, lift the other coordinate derivations
+to kill a local uniformizer. Together with differentiation in the
+uniformizer these preserve the local ring, by separability of its
+residue field over the parameter field. Alternation removes the
+multiples of the uniformizer derivative used in adjusting the lifts.
+Regularity contradicts the pole.
+
+We will use the same test for a single exact differential.
+Over an intermediate field \(L\), a linear combination with coefficients
+in \(L\) of regular forms can equal \(df\) on \(\Der_L(K)\) only if
+\(df\) vanishes there. Otherwise take \(1/f\) as part of a transcendence
+basis over \(L\) and differentiate at a place over its zero. The
+derivative of \(f\) has a pole.
+\source{\lean{\lrdir/Skeleton/PartnerTrace.lean}{35}{rationalQuotient_of_fixed},
+\lean{\rtdir/Derivation/RegularForm.lean}{51}{noExactForms_of_regular}
+and the rational pole calculation of \cite{Lean}.}
+
+\subsection{Why both flag families are needed}\label{sec:both-families}
+For a collection of forms let its kernel mean the common kernel in
+\(\Der_{K_0}(K)\). We recall a useful descent argument. Suppose \(W\)
+is cut out by closed regular forms \(\theta_r\), and let
+\(L=\{f\in K:Xf=0\text{ for all }X\in W\}\). Suppose a single nonzero row
+\((c_l)_l\) over \(L\) gives simultaneous relations
+\[
+              \sum_l c_l\,\omega_{j,l}|_W=0\qquad\text{for every }j
+\]
+among regular closed forms. Then a single nonzero row over \(K_0\)
+gives the same relations. We can impose \(\sum_l c_l=0\) as well
+when the original row satisfies this equation.
+
+Fix \(j\) and write \(\eta=\sum_l c_l\omega_{j,l}\).
+We have \(W\subseteq V=\Der_L(K)\) by the definition of \(L\).
+Choose a maximal subfamily of the \(\theta_r\) independent on \(V\).
+Since \(\eta\) vanishes on their common kernel \(W\), we have
+\(\eta=\sum_r b_r\theta_r\) on \(V\),
+where the sum runs over the chosen basis. For \(X\in W\) and
+\(Z\in V\), closedness gives \(X(\eta(Z))=\eta([X,Z])\), and likewise
+for the \(\theta_r\). Subtracting gives \(\sum_r X(b_r)\theta_r(Z)=0\).
+Thus \(b_r\in L\).
+
+By Section~\ref{sec:parameters}, any \(K_0\)-derivation of \(L\)
+extends to a derivation \(Y\) of \(K\). Since \(Y\) preserves \(L\),
+we have \([Y,V]\subseteq V\). Differentiating the identity on \(V\)
+and using closedness gives
+\[
+  \sum_l Y(c_l)\omega_{j,l}-\sum_r Y(b_r)\theta_r
+    =d\Bigl(\sum_r b_r\theta_r(Y)-\eta(Y)\Bigr)\qquad\text{on }V .
+\]
+The coefficients on the left lie in \(L\), so the exact differential
+test shows that this combination vanishes on \(V\).
+Restricting to \(W\) shows that the row \((Y(c_l))_l\) satisfies all
+the original relations, including the sum condition if imposed.
+
+Choose a nonzero solution of least support and scale one entry to one.
+Differentiating kills that entry, so the resulting row must be zero.
+If some entry were transcendental over \(K_0\), we could include it
+in a transcendence basis of \(L/K_0\) and differentiate it to one.
+Thus all entries belong to \(K_0\), which is algebraically closed in \(K\).
+\source{\lean{\rtdir/Derivation/NormalizerConstants.lean}{24}{exists_tangent_preserving}
+and \lean{\rtdir/Derivation/MixedKernel.lean}{221}{exists_ground_relation}.}
+
+Suppose both families are nonempty. Take any nonzero ground-field
+combination \(\gamma_i\) of the \(\alpha_{i,l}\) using the same
+coefficients at each label. Write \(W=\bigcap_i\ker\gamma_i\).
+The space of rows \((\gamma_i(Y))_i\) is stable under every \(X\in W\),
+since \(X(\gamma_i(Y))=\gamma_i([X,Y])\). A normalized row of least
+nonempty support therefore has entries \(c_i\in L\). Its sum is zero
+by~\eqref{eq:exterior}. Evaluating the mixed trace
+\(\sum_i\gamma_i\wedge\beta_{i,h}=0\) on \(Y,X\) gives
+\[
+             \sum_i c_i\beta_{i,h}|_W=0 .
+\]
+Descend this relation to a nonzero row \(a\) over \(K_0\) of sum
+zero. Choose \(i,j\) with \(a_i\ne a_j\). Fix \(X\in W\) and put
+\(x_l=\beta_{l,h}(X)\). Since partner permutations preserve \(W\),
+we have \(\sum_l a_l x_{\pi(l)}=0\) for every permutation \(\pi\).
+Subtracting the equation for \(\pi\circ(i\,j)\) gives
+\[
+              (a_i-a_j)(x_{\pi(i)}-x_{\pi(j)})=0 .
+\]
+Hence all entries of \(x\) agree. Their sum is zero by~\eqref{eq:exterior},
+so each vanishes.
+
+We have shown that every form in the second family vanishes on
+\(W\). Applying the same argument to a single form in that family
+shows that every form in the first family vanishes on \(W\) as well.
+Thus the \(n\) forms \(\gamma_i\) have the same common kernel as
+all the forms together.
+\source{\lean{AFPublic/Shared/LinearAlgebra/SymmetricMixedTrace.lean}{33}{Fintype.eq_zero_of_permuted_sum},
+\lean{\rtdir/Derivation/MixedKernel.lean}{184}{vanishes_on_mixed_kernel}
+and \lean{\rtdir/Derivation/DoubleMixed.lean}{69}{MixedForms.detect}.}
+
+We can now bound the rank \(\defin{d}\) of the entire collection
+over \(K\) by counting partners. Take \(\gamma_i=\alpha_{i,1}\).
+The map
+\[
+  X\longmapsto
+  \bigl(\alpha_{1,1}(X),\dotsc,\alpha_{n,1}(X)\bigr)
+\]
+has rank \(d\), and its image lies in the hyperplane
+\(x_1+\dotsb+x_n=0\) by~\eqref{eq:exterior}.
+On the other hand, the two families at one partner already have
+joint rank \(t_1+t_2\). Hence
+\begin{equation}\label{eq:partner-rank}
+                    t_1+t_2\leq d\leq n-1 .
+\end{equation}
+In particular, when \(t_1\leq t_2\), the rank of the first family
+over all partners is at least \(2t_1\).
+\source{\lean{\lrdir/Skeleton/OrderedForms.lean}{59}{ordered_rank_lt_partner_count}.}
+
+\subsection{Counting by interpolation in rank one}\label{sec:rankone}
+How can we bound the number of forms if we only know their rank
+over \(K\)? In rank one each partner gives a single direction.
+Differentiating the trace identity lets us separate these directions
+one at a time. We give the argument here to explain the role of
+higher derivatives in the general proof.
+
+\begin{lemma}\label{lem:rankone}
+If \(p,q>0\) and \(t_1=1\), then \(n\geq3\) and
+\[
+                        p\leq\binom{n-1}{2}.
+\]
+\end{lemma}
+\begin{proof}
+Put \(\omega_i=\alpha_{i,1}\). At partner \(i\) we can write
+\[
+       \boldsymbol\alpha_i=(\alpha_{i,1},\dotsc,\alpha_{i,p})
+                   =\omega_i f_i,\qquad f_i\in K^p ,
+\]
+where the first entry of \(f_i\) is one. No two \(\omega_i\) are
+proportional. Otherwise all would be proportional by symmetry,
+whereas~\eqref{eq:partner-rank} gives \(2\leq d\leq n-1\).
+This also proves \(n\geq3\).
+
+Choose the commuting partial derivatives \(\partial_1,\dotsc,\partial_D\)
+associated with a transcendence basis of \(K/K_0\).
+Starting with \(S_{-1}=0\), let \(S_r\subseteq K^p\) be the span of
+all rows \(f_i\) and their derivatives of orders at most \(r\).
+These spaces eventually fill \(K^p\). Otherwise their union is a
+proper subspace stable under all partial derivatives. By the
+least-support argument in Section~\ref{sec:chart-rank}, it admits
+a nonzero relation over the joint constants. These are precisely
+\(K_0\), since \(K_0\) is relatively algebraically closed in \(K\).
+The relation on \(f_i\) contradicts independence of the forms at
+partner \(i\) over \(K_0\).
+
+We count the new rows at order \(r\) modulo \(S_{r-1}\).
+In the coordinate basis define a tensor with values in \(S_r/S_{r-1}\)
+by the array
+\begin{align*}
+ T_i(j_0,\dotsc,j_r)
+ &=\bigl[\partial_{j_1}\dotsm\partial_{j_r}
+               (\boldsymbol\alpha_i(\partial_{j_0}))\bigr]\\
+ &=\omega_i(\partial_{j_0})
+                 \bigl[\partial_{j_1}\dotsm\partial_{j_r}f_i\bigr].
+\end{align*}
+The product rule gives the second line, since every derivative
+falling on the scalar leaves fewer than \(r\) derivatives on \(f_i\).
+The first line is symmetric in all indices by closedness and
+commutativity. Hence \(T_i\) vanishes whenever any argument lies
+in \(\ker\omega_i\). It follows that
+\[
+         T_i=v_i\otimes\omega_i^{\otimes(r+1)},\qquad
+         \sum_i v_i\otimes\omega_i^{\otimes(r+1)}=0 ,
+\]
+where the sum vanishes by differentiating
+\(\sum_i\boldsymbol\alpha_i=0\). The vectors \(v_i\) span
+\(S_r/S_{r-1}\), as we see by taking the first argument of \(T_i\)
+to have \(\omega_i\)-value one and varying the others.
+
+Any \(b=\min(n,r+2)\) of the powers
+\(\omega_i^{\otimes(r+1)}\) are independent. To isolate one of the
+\(b\) forms, choose for each of the other \(b-1\) forms a vector
+in its kernel on which the chosen form is nonzero. We have
+\(r+1\) slots, so we can fill the remaining slots by any vectors
+on which the chosen form is nonzero. Evaluating the tensor relation
+on these vectors expresses the chosen \(v_i\) in terms of the
+\(n-b\) vectors outside our selection. Thus
+\[
+        \dim(S_r/S_{r-1})\leq\max(0,n-r-2).
+\]
+Since the rows eventually span \(K^p\), summing these inequalities
+gives \(p\leq\sum_{j=1}^{n-2} j=\binom{n-1}{2}\).
+\end{proof}
+
+For instance, with five partners we can gain at most three rows
+at order zero, two at order one and one at order two. All higher
+derivatives lie in the span of these six rows.
+In higher rank we must separate whole spaces of forms.
+We will replace the product of linear factors by an exterior product.
+For this to work we need enough independent factors. We first choose
+directions of differentiation in which we can guarantee this.
+
+\subsection{Selecting two consecutive rank drops}\label{sec:frame}
+Suppose \(t_1\leq t_2\). Restrict the derivations to the common
+kernel of the forms \(\alpha_{i,l}\) at \(h\) labels. By symmetry
+the rank \(d_h\) of all the \(\alpha_{i,l}\) on these directions
+depends only on \(h\). We have \(d_0=d\) and \(d_n=0\). Each
+drop \(d_h-d_{h+1}\) is the rank at one more label, since we
+restrict to its kernel and leave the common kernel unchanged.
+
+Choose the largest \(h<n\) with \(d_h>0\) and
+\(s=d_h-d_{h+1}\leq d_h/2\). We can start at \(h=0\) since
+\(2t_1\leq d\) by~\eqref{eq:partner-rank}. Now
+\(d_{h+1}=d_h-s\geq s\) is still positive, so another label
+remains. By maximality the next drop \(a=d_{h+1}-d_{h+2}\) satisfies
+\[
+                        2a>d_{h+1}\geq s .
+\]
+\source{\lean{AFPublic/Shared/LinearAlgebra/RankStep.lean}{28}{exists_rank_step}.}
+
+Keep the restriction at \(h\) labels. Their terms disappear from~\eqref{eq:exterior}.
+Let \(W_i\) be the kernel of the first family at each remaining
+label and let \(C=\bigcap_i W_i\). Then \(W_i\) has codimension
+\(s\), and \(W_i\cap W_j\) has codimension \(s+a\) for \(i\ne j\).
+Since \(a>0\), we have \(C\subsetneq W_i\). By Section~\ref{sec:both-families},
+every nonzero ground-field combination is therefore detected at
+some remaining label on \(W_i\).
+
+Let \(T\) be the space generated by the \(W_i\)'s under sums and
+Lie brackets. Closedness of the forms ensures that each \(W_i\)
+and the space of restricted directions are closed under brackets.
+In particular, \(T\) lies in the restricted directions.
+Choose a basis of the span of the \(\alpha_{i,l}\) on \(T\)
+from among these forms. They cut out \(C\) in \(T\). Complete
+them to a coframe on \(T\) with exact differentials.
+The dual vector fields commute, since the coframe is closed.
+Take the \(m=\dim(T/C)\) fields dual to the first group as a transverse
+frame \(\partial_1,\dotsc,\partial_m\). They normalize \(C\).
+In this frame the remaining forms give maps
+\[
+            b_i:K^m\longrightarrow K^p,\qquad
+            X\longmapsto(\alpha_{i,l}(X))_{l=1}^p .
+\]
+We need two properties of the kernels of the \(b_i\)'s.
+First we count how many suffice to span their sum. In \(T\)
+the codimensions of \(W_i\) and \(W_i\cap W_j\) decrease by
+the same amount. They become \(u=s-\operatorname{codim} T\)
+and \(u+a\), respectively. Thus the sum of two kernels \(W_i+W_j\)
+has codimension \(u-a\) in \(T\), and \(a\leq u<2a\).
+
+Until we reach the full sum, some \(W_j\) increases its dimension.
+By symmetry the dimension depends only on the number of labels,
+so adding any new label increases it. Thus we need at most
+\(u-a\) more labels. This is where we use \(s<2a\). It gives
+\(u-a+2\leq a+1\), so any \(a+1\) kernels span the full sum.
+Passing to \(T/C\) preserves sums and sends \(W_i\) to \(\ker b_i\).
+\source{\lean{AFPublic/Shared/LinearAlgebra/LabelKernels.lean}{81}{labelSum_eq_of_pair_ranks}
+and \lean{\rtdir/Derivation/TraceFrame.lean}{116}{geometry_of_kernel_ranks}.}
+
+Second, we show that the kernels generate all frame directions
+under sums and brackets. We will use the following observation
+twice. For any space \(V\) of vector fields, its \defin{normalizer}
+inside \(V\) is
+\[
+        \mathcal N(V)=\{X\in V:[X,V]\subseteq V\}.
+\]
+It is a \(K\)-space since \([fX,Y]=f[X,Y]-Y(f)X\), and the
+Jacobi identity shows that it is closed under brackets.
+
+Write \(H\) for the span of the frame, so \(T=C\oplus H\).
+Let \(B\) be the smallest subspace of \(H\) closed under brackets
+and containing every \(H\cap W_i\). Put \(V=C+B\). We have
+\(W_i=C\oplus(H\cap W_i)\subseteq V\). For \(X\in H\cap W_i\),
+\[
+             [X,C]\subseteq W_i,\qquad [X,B]\subseteq B .
+\]
+Thus \(X\in \mathcal N(V)\), so \(B\subseteq \mathcal N(V)\) by minimality.
+It follows that \(V\) is closed under brackets, since \(C\) is.
+Hence \(V=T\) by the choice of \(T\), and \(B=H\) as required.
+\source{\lean{\rtdir/Derivation/TransverseBracket.lean}{45}{exists_involutive_normalizer},
+\lean{\rtdir/Derivation/TransverseBracket.lean}{63}{sup_of_generators}
+and \lean{\rtdir/Derivation/TransverseBracket.lean}{91}{transverse_bracket}.}
+
+How many directions do we still need? On \(T\) the forms at the
+discarded labels vanish, and the remaining forms have common kernel
+\(C\). Hence \(m=\dim(T/C)\) is their rank on \(T\). Restriction
+can only decrease rank, so~\eqref{eq:partner-rank} gives
+\[
+                       m\leq d\leq n-1 .
+\]
+We can therefore use \(\defin{v}\coloneqq k-1\) as a common bound
+for the numbers of directions and remaining labels.
+\source{\lean{\lrdir/Skeleton/FrozenTrace.lean}{67}{card_le_of_ordered_rank_bound} and
+\lean{\lrdir/Skeleton/TraceRestriction.lean}{156}{card_le_of_symmetric_kernels_bound}.}
+
+\subsection{A differential system of bounded rank}\label{sec:system}
+We now need a replacement for the tensor powers in
+Lemma~\ref{lem:rankone}. We introduce a formal primitive \(e_i\)
+for each row of forms \(b_i\) and impose the trace identities on
+their derivatives. We use two conditions on the first derivatives
+to show that only finitely many derivatives are independent. We then pass to a limit of differential fields to
+obtain a bound independent of the coefficients.
+
+Let \(\mathcal D\) be the ring generated by \(K\) and the commuting
+frame derivations, with \(\partial_j f=f\partial_j+\partial_j(f)\).
+For the \(r\) remaining labels we form the left module \(M\)
+on generators \(e_i\) with relations
+\begin{equation}\label{eq:relations}
+ \sum_i e_i=0,\qquad Xe_i=0\quad(X\in\ker b_i),\qquad
+ \sum_i de_i\wedge b_i^*\eta=0
+ \quad(\eta\in\textstyle\bigwedge^h(K^p)^*,\ 0\leq h<a).
+\end{equation}
+Here \(de_i\) is the row with entries \(\partial_j e_i\).
+We take the coordinate equations of the last relation, with scalar
+coefficients on the left.
+
+\begin{lemma}\label{lem:symbol}
+There is a function \(R(v)\) bounding \(\dim_K M\) independently of
+the entries of the \(b_i\)'s and of \(p\).
+\end{lemma}
+\begin{proof}
+For every set \(S\) of labels, at least one of the following
+holds in \(M\).
+\begin{enumerate}
+\item[(i)] The first derivatives of the \(e_j\) with \(j\notin S\)
+span all the first derivatives over \(K\).
+\item[(ii)] The vector fields \(X\) satisfying \(Xe_i=0\) for
+some \(i\in S\) generate the whole frame span under linear
+combinations over \(K\) and brackets.
+\end{enumerate}
+For \(|S|\geq a+1\) we have (ii). Indeed, these fields include
+the kernels at the labels in \(S\), which span the sum of all
+kernels. These generate the frame span under brackets and linear
+combinations by Section~\ref{sec:frame}.
+
+Suppose \(|S|\leq a\). To prove (i), take a \(K\)-linear functional
+on \(M\) vanishing on the first derivatives outside \(S\).
+Apply it to the rows \(de_i\), obtaining covectors \(\ell_i\) on \(K^m\).
+For \(q<a\) and covectors \(f_j\) on \(K^p\), the last
+relation in~\eqref{eq:relations} gives
+\[
+  \sum_{i\in S}\ell_i\wedge(f_1 b_i-w_1)\wedge\dotsb
+                       \wedge(f_q b_i-w_q)=0
+\]
+when all \(w_j=0\). It holds for arbitrary covectors \(w_j\) on
+\(K^m\) as well. Expand the product and pull the fixed factors
+out of each sum, leaving a trace of smaller degree.
+
+If \(\ell_i\ne0\), take \(q=|S|-1<a\) and index the factors
+by \(j\in S\setminus\{i\}\). Set \(w_j=f_j b_j\).
+Only the \(i\)-th summand remains, and we can make it nonzero. Indeed, \(b_i-b_j\) has rank at least \(a\), since
+\((b_i,b_i-b_j)\) has rank \(u+a\) and \(b_i\) has rank \(u\).
+Starting with \(\ell_i\), we can therefore choose each
+\(f_j(b_i-b_j)\) outside the span of the preceding covectors.
+This contradiction gives \(\ell_i=0\) for every \(i\), proving (i).
+\source{\lean{\rtdir/TraceModuleDeterminants.lean}{157}{firstDerivative_mem_of_small_support}
+and \lean{\rtdir/TraceModuleDirect.lean}{74}{alternatives_of_trace}.}
+
+We now prove finite dimensionality for any differential module
+with \(r\) generators satisfying (i) or (ii) for every \(S\).
+Both conditions pass to differential quotients. In a quotient
+\(Q\), take \(S=\{i:e_i\ne0\text{ in }Q\}\) and induct on
+\(|S|\). In case (i) all first derivatives vanish, so the
+\(e_i\)'s span \(Q\) over \(K\). In case (ii) induction gives
+\[
+           \dim_K(Q/\mathcal D e_i)<\infty\qquad(i\in S).
+\]
+Fix \(i\in S\) and a vector field \(X\) with \(Xe_i=0\).
+Take the span \(U\) of the \(e_j\)'s and finitely many lifts of
+a basis of \(Q/\mathcal D e_i\). Modulo \(U\), the derivatives
+under \(X\) of a basis of \(U\) involve only derivatives of \(e_i\)
+up to some order \(c\). Adjoin all these derivatives through
+order \(c\) to \(U\). Now \(XU\subseteq U\), since \(Xe_i=0\)
+and commuting \(X\) past a frame derivative contributes a vector field.
+\source{\lean{\rtdir/TraceModuleOrbits.lean}{210}{adapted}.}
+
+For any such finite-dimensional generating space \(U\), let
+\(F_d\) be the span of its derivatives through order \(d\).
+Every vector field \(Y\) in the frame span induces a shift
+\(\bar Y\) from \(F_d/F_{d-1}\) to \(F_{d+1}/F_d\), for \(d\geq1\).
+The shifts are \(K\)-linear and commute, since derivatives of
+coefficients and commutators contribute only lower order terms.
+On the product of the successive quotients, the fields for which
+\(\bar Y\) is nilpotent therefore form a \(K\)-subspace \(V\).
+Indeed, a sufficiently high power of a sum of two commuting
+nilpotents vanishes by the binomial theorem.
+
+We claim that \(V\) is independent of \(U\). Nilpotence means
+that for some \(k\geq1\) we have
+\[
+                   Y^k F_{d+1}\subseteq F_{d+k}\qquad(d\geq0).
+\]
+Each application saves one derivative. For another choice \(G\)
+of filtration, we have \(G_d\subseteq F_{d+c}\) and
+\(F_d\subseteq G_{d+c}\) for some \(c\), by expressing the two
+finite generating sets in terms of one another. We apply the
+inclusion \(2c+1\) times. Changing filtration at both ends costs
+at most \(2c\) derivatives, so we still save one.
+\source{\lean{\rtdir/TraceModuleGraded.lean}{241}{Slow.transfer}.}
+
+Return to the choice with \(XU\subseteq U\). Again by commuting
+\(X\) past the frame derivatives we get \(XF_d\subseteq F_d\).
+Hence \(X\in V\), and \(X\) acts in degree zero on the successive
+quotients. Call this additive action \(A\). For \(Y\in V\), put
+\(B=\bar Y\) and \(Z=\overline{[X,Y]}\). Then \(Z=AB-BA\)
+commutes with \(B\). We claim that \(Z\) is nilpotent.
+Starting with \(B^h=0\), we decrease the exponent of \(B\).
+If \(B^s Z^t=0\) with \(s>0\), then
+\[
+      0=Z^t(AB^s-B^sA)Z^t=sB^{s-1}Z^{2t+1}.
+\]
+Since the characteristic is zero, this proves the claim by induction.
+\source{\lean{\rtdir/TraceModuleGraded.lean}{28}{nilpotent_commutator}
+and \lean{\rtdir/TraceModuleDirect.lean}{33}{normalizes}.}
+
+Thus every field killing some \(e_i\) with \(i\in S\) lies
+in \(\mathcal N(V)\). By (ii) and closure under brackets, every
+frame direction belongs to \(V\). Choose \(k_j\geq1\) giving the
+saving above for \(\partial_j\), and take \(U\) to be the span
+of the original generators. Every derivative of order
+\(1+\sum_j k_j\) contains more than \(k_j\) copies of some
+\(\partial_j\). Since the frame derivatives commute, we can apply
+\(\partial_j^{k_j}\) last and save one derivative.
+Thus \(F_{\sum_j k_j}\) is stable under every derivative and
+equals \(Q\). This finishes the induction.
+\source{\lean{\rtdir/TraceModuleOrbits.lean}{90}{finite_of_slow},
+\lean{\rtdir/TraceModuleDirect.lean}{177}{finite_of_alternatives}
+and \lean{\rtdir/TraceModuleDirect.lean}{199}{finite_of_trace}.}
+
+It remains to make the bound uniform. Suppose that for fixed
+\(m,r\) we have such modules \(M_t\) over differential fields \(K_t\)
+with \(\dim_{K_t}M_t>t\) for \(t=1,2,\ldots\). We will construct
+a module satisfying the same alternatives. A finite basis of this
+module will give a spanning list in \(M_t\) for arbitrarily large \(t\).
+
+Fix a nonprincipal ultrafilter on the positive integers. We say
+that a property holds \defin{almost everywhere} if its set of
+indices belongs to the ultrafilter. In particular, we can discard
+finitely many indices. Finitely many such properties
+hold simultaneously almost everywhere. For any property, either
+it or its negation holds almost everywhere.
+
+Let \(K\) be the field of sequences \(c_t\in K_t\) modulo equality
+almost everywhere. We invert a nonzero class by taking reciprocals
+where defined. The characteristic is zero, and the commuting frame
+derivations act term by term. They remain independent. Indeed, if
+a linear combination has a nonzero coefficient in \(K\), then almost
+everywhere we can choose \(c_t\) on which the corresponding vector
+field is nonzero.
+\source{\lean{\rtdir/TraceFieldLimit.lean}{43}{exists_field}
+and \lean{\rtdir/TraceFieldLimit.lean}{196}{independent}.}
+
+Form a differential module on \(e_1,\ldots,e_r\) over \(K\).
+Declare a finite expression
+\[
+                  \sum_{i,\alpha} c_{i,\alpha}\partial^\alpha e_i
+\]
+to be zero if it vanishes in \(M_t\) almost everywhere after
+we choose representatives for its coefficients. Since the sum is
+finite, the choice is immaterial. These relations are closed under
+addition, scalar multiplication and differentiation.
+
+For each \(S\), one of (i) and (ii) holds almost everywhere.
+In case (i) we take sequences of the coefficients expressing the
+first derivatives in terms of those outside \(S\). This gives (i)
+over \(K\).
+\source{\lean{\rtdir/TraceRelationLimit.lean}{113}{mem_span}.}
+
+In case (ii), let \(W\subseteq K^m\) be a subspace closed under brackets
+and contain every field killing some \(e_i\) with \(i\in S\).
+Write \(W\) as the kernel of a matrix. Representatives of its
+entries give kernels \(W_t\subseteq K_t^m\). A sequence of vectors
+represents an element of \(W\) precisely when it belongs to \(W_t\)
+almost everywhere. Suppose that almost everywhere we could choose
+\(X_t,Y_t\in W_t\) with \([X_t,Y_t]\notin W_t\). We would then have
+\(X,Y\in W\) with \([X,Y]\notin W\), since the bracket uses only
+field operations and the frame derivations. Thus \(W_t\) is closed
+under brackets almost everywhere.
+The same argument for each \(i\in S\) shows that almost everywhere
+\(W_t\) contains every field killing \(e_i\). Hence \(W_t=K_t^m\)
+almost everywhere, so \(W=K^m\).
+\source{\lean{\rtdir/TraceFieldLimit.lean}{151}{subspaces}
+and \lean{\rtdir/TraceRelationLimit.lean}{186}{generates}.}
+
+By the induction above the resulting module has a finite basis.
+Choose expressions for its basis vectors and write the generators
+and all first derivatives of the basis vectors in this basis.
+These finitely many identities hold simultaneously in \(M_t\)
+for arbitrarily large \(t\). There the corresponding vectors span a space
+containing the generators and closed under differentiation by
+the product rule. Hence they span \(M_t\), contradicting
+\(\dim_{K_t}M_t>t\) once \(t\) exceeds the size of the basis. We take \(\defin{R(v)}\) to be the maximum
+of the bounds for \(m,r\leq v\).
+\end{proof}
+\source{\lean{\rtdir/TraceModuleDirect.lean}{128}{span_top},
+\lean{\rtdir/TraceCompactness.lean}{75}{exists_rank_bound}
+and \lean{\rtdir/TraceCompactness.lean}{111}{exists_trace_bound}.}
+
+\subsection{Counting the forms}
+Suppose \(r\) labels remain. Give \(K^r\oplus K^p\) the operators
+\[
+ \nabla_j(x,y)=\left(\partial_j x,\
+   \partial_j y+\sum_i x_i b_i(\partial_j)\right).
+\]
+Closedness makes them commute. Map \(e_i\) to
+\((\epsilon_i-r^{-1}\mathbf1,0)\), where the \(\epsilon_i\)'s are
+coordinate vectors. These images sum to zero. Their derivatives are
+\((0,b_i(\partial_j))\) by the degree-one trace. The remaining
+relations in~\eqref{eq:relations} follow from the kernel condition
+and the higher exterior traces. Hence the image of \(M\) contains
+the rows in the second summand and all their successive derivatives.
+
+Suppose the rows and their derivatives span a proper subspace of
+\(K^p\). Its annihilator is stable under the frame. It is also
+stable under \(C\). Indeed, closedness gives
+\(X(\alpha_{i,l}(\partial_j))=\alpha_{i,l}([X,\partial_j])=0\)
+for \(X\in C\), and \([C,\partial_j]\subseteq C\) extends this
+to every successive derivative. The least-support argument
+of Section~\ref{sec:chart-rank} gives a nonzero relation with
+coefficients constant on \(T\). On any one \(W_i\) it gives
+a simultaneous relation for all remaining labels. Descent gives
+such a relation over \(K_0\), contradicting detection on \(W_i\).
+Hence \(p\leq\dim_K M\leq R(v)\).
+\source{\lean{\rtdir/TraceVectors.lean}{30}{exists_trace_vectors},
+\lean{\lrdir/Skeleton/TraceRestriction.lean}{39}{exists_joint_relation}
+and \lean{\rtdir/TraceImage.lean}{45}{card_le_trace_finrank_of_closed_forms}.}
+
+\begin{proof}[Proof of Proposition~\ref{prop:min}]
+When both families are nonempty, we have bounded \(p\) by
+\(R(k-1)\) if \(t_1\leq t_2\), and by symmetry \(q\) if
+\(t_2\leq t_1\). Hence \(\min(p,q)\leq R(k-1)\) in either order,
+also when a family is empty. Combining~\eqref{eq:degrees} with
+the case set aside in Section~\ref{sec:flags} gives
+\[
+   \min(d_s,d_t)\leq\max\left\{1+\binom{k-1}{2},\ k-1+R(k-1)\right\} .\qedhere
+\]
+\end{proof}
+\source{\lean{\lrdir/Skeleton/OrderedForms.lean}{128}{min_card_le_of_partner_bound},
+\lean{\lrdir/Skeleton/FormRecovery.lean}{63}{minDegree_le_of_trace_bound} and
+\lean{\lrdir/EhrhartPolynomials.lean}{120}{reducedMinDegreeBoundAboveThree}.}
+
+\section{Completion of the proof}\label{sec:finish}
+
+\subsection{The smaller degree at low coefficients}
+We explain why \(C=2\) works in Section~\ref{sec:transfer} whenever
+\(k\leq3\). Take a reduced pair and write \(s=a+b\), \(t=b+c\)
+using the kernel, image and cokernel of a nonzero morphism at a
+general point of a component of the determinant divisor. As in
+Section~\ref{sec:chart-rank}, we have \(\ext(a,b)=\ext(b,c)=0\).
+Here \(b\ne0\) and at least one of \(a,c\) is nonzero, since
+\(s=t\) would give \(E(s,s)=0\).
+
+Fix general representations \(A,B,D\) of dimensions \(a,b,c\).
+Independently vary the two extensions
+\[
+  0\to A\to U\to B\to0,\qquad 0\to B\to W\to D\to0 .
+\]
+Since \(U\to B\to W\) is nonzero, \(C(U,W)=0\) for all extension
+classes. In dual bases the two families of evaluation vectors thus
+span orthogonal subspaces of \(\setC^k\). By the extension rank
+calculation in~\cite{Lean} both have dimension at least one.
+The source contributes at least two if \(a\ne0\), the target at
+least two if \(c\ne0\). Thus \(k\geq3\), and \(k\geq4\) if both are nonzero.
+\source{\lean{\lrdir/Skeleton/NumericalThreeInterior.lean}{31}{coeff_bounds_of_reduced_common_image}
+and \lean{\lrdir/Skeleton/NumericalTwo.lean}{40}{three_le_coeff_of_reduced}.}
+
+Thus \(k=3\) and the two dimensions are comparable. Reversing the
+arrows and exchanging \(s,t\) if necessary, we may assume \(s\leq t\).
+Write \(d=d_s\). On the extension chart the connecting map gives a
+polynomial matrix \(M\) of size
+\(d\times(d-1)\) vanishing at the split extension. Its signed maximal
+minors have constant gcd and lie in the restricted level-one system.
+This system has dimension at most two since a nonzero section restricts
+to zero.
+
+We claim that the minors are linearly independent. A constant relation
+\(v\) gives \(\det(v\mid M)=0\), so \(v=Mx\) for a unique \(x\) over
+the fraction field. By Cramer's rule the reduced denominators of \(x\)
+divide the gcd of the maximal minors, so \(x\) is polynomial.
+At the split extension this gives \(v=0\). Hence \(d\leq2\).
+\source{\lean{\lrdir/Skeleton/NumericalThree.lean}{84}{connecting_certificate_three}
+and \lean{\lrdir/Skeleton/NumericalThreeConnectingCertificate.lean}{88}{AffineConnectingCertificate.degree_le}.}
+
+\subsection{Induction on the coefficient}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If \(k=0\), saturation gives the zero function on all positive
+integers. For \(k>0\) we prove by strong induction on \(k\) that the
+dimensions of the LR polytopes are bounded. Choose a common bound
+\(D\) for the finitely many smaller positive coefficients, taking
+\(D=0\) if \(k=1\).
+
+On reduced pairs with the LR realization property and the two open
+conditions we have a bound \(C\) on \(\min(d_s,d_t)\). For \(k\leq3\)
+we just proved this, and for \(k\geq4\) it is
+Proposition~\ref{prop:min}. Section~\ref{sec:transfer} now gives a
+bound \(B\) on \(d_s\) for stable negative three-arm pairs of
+coefficient \(k\). Proposition~\ref{prop:tree} gives the desired bound
+\((k-1)\max\{1,D,B\}\) on the dimension.
+
+By Proposition~\ref{prop:compression}, only finitely many functions
+on the positive integers occur for this \(k\). Two rational polynomials
+agreeing on these integers are equal, since a nonzero polynomial has
+only finitely many roots. This proves the theorem.
+\end{proof}
+\source{\lean{\lrdir/Skeleton/Saturation.lean}{100}{lrStretch_eq_of_le_one},
+\lean{\lrdir/Skeleton/NumericalThree.lean}{99}{reduced_coefficient_three_minDegree},
+\lean{\lrdir/Skeleton/ProfileTerminal.lean}{86}{ReducedMinDegreeBoundAboveThree.all} and
+\lean{\lrdir/EhrhartPolynomials.lean}{100}{finite_lrStretch_of_reduced_min}.}
+
+\subsection*{Scope of the formal result}
+The formal proof works first with the counting functions. By
+\eqref{eq:count} it also applies directly to the lattice counts of
+the LR polytopes, in any admissible number of rows. Polynomiality
+is needed only to identify every stretching function with a polynomial.
+The finiteness statement about polynomials in Theorem~\ref{thm:main}
+uses just the injectivity of evaluation.
+
+{\raggedright The three corresponding declarations in~\cite{Lean} are
+\lean{\lrdir/EhrhartPolynomials.lean}{127}{finite_lrStretch},
+\lean{\lrdir/EhrhartPolynomials.lean}{139}{finite_lrPolytopeEhrhartPolynomials}
+and \lean{\lrdir/EhrhartPolynomials.lean}{134}{finite_lrEhrhartPolynomials}. \par}
+All three depend only on
+propositional extensionality, classical choice and quotient soundness
+in Lean. In particular this argument avoids two separate assertions
+in an earlier approach, a general degree transfer bound and a bound
+on the smaller degree for all stable negative pairs. We use the
+covering property inherited from three arms for the first estimate
+and impose the reduced-pair and open conditions for the second.
+
+Lean uses the proof of Proposition~\ref{prop:regular} in
+Sections~\ref{sec:product}--\ref{sec:curves} and the general
+differential system in Section~\ref{sec:system}. The shorter
+Hodge argument and the explicit bound in Lemma~\ref{lem:rankone}
+are separate arguments that we have not formalized.
+
+\begin{thebibliography}{99}
+
+\bibitem{Lean}
+P.~Alexandersson,
+\emph{Stretched Littlewood--Richardson finiteness},
+Lean 4 formalization in
+\href{\repo/tree/\revision/\lrdir}%
+{AFPublic},
+revision \texttt{1fd65885} (2026).
+See the \href{\repo/blob/\revision/\lrdir/EhrhartPolynomials.lean}%
+{main theorems} and the \href{\repo/blob/\revision/scripts/AuditLR.lean}%
+{Lean audit}.
+
+\bibitem{BI}
+P.~B\"urgisser and C.~Ikenmeyer,
+\emph{Deciding positivity of Littlewood--Richardson coefficients},
+\href{https://doi.org/10.1137/120892532}{SIAM J. Discrete Math.
+\textbf{27} (2013), 1639--1681}.
+
+\bibitem{CDL}
+F.~Cossec, I.~Dolgachev and C.~Liedtke,
+\emph{Enriques surfaces I},
+\href{https://dept.math.lsa.umich.edu/~idolga/EnriquesOne.pdf}%
+{author's version of April 19, 2024}.
+
+\bibitem{DSW}
+H.~Derksen, A.~Schofield and J.~Weyman,
+\emph{On the number of subrepresentations of a general quiver representation},
+\href{https://doi.org/10.1112/jlms/jdm043}{J. London Math. Soc. (2)
+\textbf{76} (2007), 135--147}.
+
+\bibitem{DW}
+H.~Derksen and J.~Weyman,
+\emph{The combinatorics of quiver representations},
+\href{https://doi.org/10.5802/aif.2636}{Ann. Inst. Fourier (Grenoble)
+\textbf{61} (2011), 1061--1131}.
+
+\bibitem{GPS}
+A.~Garber, I.~Pak and Z.~Slonim,
+\emph{On stretched Kostka polynomials},
+\href{https://arxiv.org/abs/2611.18973}{arXiv:2611.18973} (2026).
+
+\bibitem{King}
+A.~D.~King,
+\emph{Moduli of representations of finite dimensional algebras},
+\href{https://doi.org/10.1093/qmath/45.4.515}{Quart. J. Math.
+\textbf{45} (1994), 515--530}.
+
+\bibitem{KTT}
+R.~C.~King, C.~Tollu and F.~Toumazet,
+\emph{Stretched Littlewood--Richardson and Kostka coefficients},
+in \emph{Symmetry in Physics},
+\href{https://doi.org/10.1090/crmp/034/10}{CRM Proc. Lecture Notes
+\textbf{34} (2004), 99--112}.
+
+\bibitem{Kol}
+J.~Koll\'ar,
+\emph{Resolution of singularities --- Seattle lecture},
+\href{https://arxiv.org/abs/math/0508332}{arXiv:math/0508332} (2005).
+
+\bibitem{Ras}
+E.~Rassart,
+\emph{A polynomiality property for Littlewood--Richardson coefficients},
+\href{https://doi.org/10.1016/j.jcta.2004.04.003}{J. Combin. Theory Ser. A
+\textbf{107} (2004), 161--179}.
+
+\bibitem{Slonim}
+Z.~Slonim,
+\emph{On stretched Littlewood--Richardson polynomials},
+\href{https://hexagonmath.org/2612.01809v1}{Hexagon 2612.01809v1} (2026).
+
+\bibitem{Stacks}
+The Stacks Project Authors,
+\emph{The Stacks Project},
+\href{https://stacks.math.columbia.edu/tag/0AG0}{Tag 0AG0}.
+
+\end{thebibliography}
+\end{document}
