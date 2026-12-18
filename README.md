@@ -10,6 +10,29 @@ includes the Lean proof of finiteness at each fixed value at one and an
 
 We also maintain a [guide to public Lean repositories for algebraic combinatorics](Papers/LeanRepositories.md).
 
+## Palomar submission for stretched Littlewood–Richardson finiteness
+
+[Challenge.lean](Challenge.lean) asks whether, for fixed `k`, the rational
+polynomials taking value `k` at one and counting stretched LR tableaux
+form a finite set. We use the same triple of partitions at every positive
+stretch, but the triple can vary with the polynomial. We multiply each
+row length by the stretch factor. Tau Ceti supplies the tableau type
+and the construction of a Young diagram from its row lengths.
+
+[Solution.lean](Solution.lean) applies the general finiteness theorem
+directly. The challenge imports only Mathlib and Tau Ceti. Its single
+proof placeholder marks the statement for Comparator. All definitions
+are fixed, and the solution uses only the three standard Lean axioms.
+See [formalization.yaml](formalization.yaml) for sources, scope, AI use
+and review, and [the proof guide](Papers/StretchedLRFiniteness/README.md)
+for the argument.
+
+Build the two targets with `lake build Challenge Solution`. The
+[Comparator configuration](comparator.json) selects one theorem.
+[Palomar's preflight](.github/workflows/palomar-lr.yml) runs on pushes
+to the submission branch. The audit scripts explicitly import the full
+modules so that the checks include private proofs under Lean's module system.
+
 ## Using the library
 
 Add the following dependency to your `lakefile.toml`, replacing `<commit>`

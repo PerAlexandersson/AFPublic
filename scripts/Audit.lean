@@ -1,4 +1,29 @@
-import AFPublic
+module
+
+-- Import each proof module in full to include private declarations in the audit.
+import all AFPublic
+import all AFPublic.Shared.LatticePaths.Basic
+import all AFPublic.Shared.LatticePaths.Columns
+import all AFPublic.Shared.LatticePaths.Complete
+import all AFPublic.Shared.LatticePaths.FlaggedSkewSchur
+import all AFPublic.Shared.LatticePaths.Grid
+import all AFPublic.Shared.LatticePaths.JacobiTrudi
+import all AFPublic.Shared.LatticePaths.PathSum
+import all AFPublic.Shared.LatticePaths.Planar
+import all AFPublic.Shared.MarbergTong.Bruhat
+import all AFPublic.Shared.MarbergTong.Character
+import all AFPublic.Shared.MarbergTong.Grid
+import all AFPublic.Shared.MarbergTong.Insertion
+import all AFPublic.Shared.MarbergTong.Keys
+import all AFPublic.Shared.MarbergTong.Pipes
+import all AFPublic.Shared.MarbergTong.Ranks
+import all AFPublic.Shared.MarbergTong.Rotation
+import all AFPublic.Shared.MarbergTong.Star
+import all AFPublic.Shared.MarbergTong.Tableaux
+import all AFPublic.Shared.MarbergTong.Words
+import all AFPublic.Shared.Polynomials.FactorialNormalization
+import all AFPublic.Shared.Polynomials.Lorentzian
+import all AFPublic.Shared.Polynomials.LorentzianCoefficients
 import Lean.Util.CollectAxioms
 
 #check LatticePath.flaggedSkewSchur_eq_det

@@ -1,0 +1,106 @@
+version: "v0.4"
+project:
+  name: "Finiteness of stretched Littlewood–Richardson polynomials with prescribed value at one"
+  description: >-
+    Fix a nonnegative integer k. We prove that only finitely many rational
+    polynomials P with P(1) = k can give the Littlewood–Richardson coefficients
+    of a fixed triple of partitions at every positive integral stretch. We
+    allow the triple to vary with P, with no bound on size or number of rows.
+  authors: ["Per Alexandersson"]
+  responsible_maintainers: ["Per Alexandersson"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO", "math.RT"]
+  msc2020: ["05E05", "16G20", "52B20"]
+sources:
+  - title: "Stretched Littlewood–Richardson and Kostka coefficients"
+    authors: ["R. C. King", "C. Tollu", "F. Toumazet"]
+    id: "https://doi.org/10.1090/crmp/034/10"
+    type: "article"
+    location: "Symmetry in Physics, CRM Proceedings and Lecture Notes 34 (2004), 99–112, Conjecture 3.3"
+    relationship: "independently-proves"
+    note: "We prove the finiteness assertion for Littlewood–Richardson coefficients."
+  - title: "Finiteness of stretched Littlewood–Richardson polynomials with prescribed value at one"
+    authors: ["Per Alexandersson"]
+    id: "https://github.com/PerAlexandersson/AFPublic/blob/800f2b8c52c648518e0e57128f889b6c8516ffdf/Papers/StretchedLRFiniteness/LRFiniteness.pdf"
+    type: "exposition"
+    location: "Theorem 1.1"
+    relationship: "other"
+    note: "We wrote this account to explain the Lean proof after developing it."
+  - title: "On stretched Littlewood–Richardson polynomials"
+    authors: ["Zachary Slonim"]
+    id: "https://hexagonmath.org/2612.01809v1"
+    type: "preprint"
+    location: "Theorem 1.1"
+    relationship: "independently-proves"
+    note: >-
+      Slonim also proves finiteness. We developed our proof independently.
+      We do not claim priority or the classification at coefficient three
+      in Slonim's Theorem 1.2.
+  - title: "On stretched Kostka polynomials"
+    authors: ["A. Garber", "I. Pak", "Z. Slonim"]
+    id: "https://arxiv.org/abs/2611.18973"
+    type: "preprint"
+    relationship: "background"
+    note: "We use the idea of reducing to a fixed finite set of facet normals."
+related_formalizations:
+  - id: "https://github.com/PerAlexandersson/AFPublic/tree/1fd65885acfa9790c4ffee628ee10fa1a15afc7f"
+    relationship: "builds-on"
+    note: >-
+      This earlier revision of the same repository contains the complete proof.
+      We add an independently readable statement and a direct application of
+      StretchedLRFiniteness.finite_lrEhrhartPolynomials.
+  - id: "https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+    relationship: "builds-on"
+    note: "The statement uses the tableau definition of the coefficient and the row-length constructor."
+status:
+  scope: >-
+    We count tableaux of skew shape nν / nλ and content nμ. For every polynomial
+    we require one fixed triple λ, μ, ν giving its values for all n at least one.
+    This includes zero coefficients. The theorem does not assert existence of a
+    polynomial for every triple or enumerate the finite set.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        AI agents developed mathematical arguments, searched libraries, wrote
+        Lean proofs, compiled them, and revised the exposition. Individual
+        files also credit Claude and other contributors where applicable.
+      prompting_notes: >-
+        The author selected the problem, directed work on the general case
+        and requested simplification and checks for additional assumptions.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Lean builds on local and remote machines"
+  notes: >-
+    We used AI extensively in the proof and paper. The repository records
+    source credits for adapted results. We do not have a complete model log.
+fidelity:
+  divergences: >-
+    The statement uses the standard tableau count. It concerns positive
+    stretches, with no convention at stretch zero. The supplementary Hodge
+    argument and explicit rank-one estimate in the exposition are outside
+    the formalization.
+review:
+  status: "agent-reviewed"
+  notes: >-
+    We checked the order of the three diagram arguments, content, row
+    dilation, quantifiers and positive stretch range. Lean accepted the
+    published theorem directly and the axiom audit found only the three
+    standard axioms. We claim no independent human review.
+alignment:
+  namespace: "StretchedLRFiniteness.Palomar"
+  statements:
+    - source: "King, Tollu and Toumazet, Conjecture 3.3, LR finiteness assertion"
+      lean: "StretchedLRFiniteness.Palomar.finite_stretched_lr_polynomials"
+      module: "Solution"
+      status: "proved"
+      note: "The stretch factor multiplies all row lengths of each of the three diagrams."
+acknowledgements: >-
+  We thank the contributors to Lean, Mathlib, Tau Ceti, LeanLGV and PaperLib.
+  The source files give individual attributions for adapted proofs.
