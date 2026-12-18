@@ -27,4 +27,5 @@ rev = "dc44c677ad699305a7fc6b4790d2519c890e02d8"
 
 [[lean_lib]]
 name = "AFPublic"
+globs = ["AFPublic", "AFPublic.StretchedLRFiniteness.EhrhartPolynomials"]
 leanOptions = { autoImplicit = false, warningAsError = true }

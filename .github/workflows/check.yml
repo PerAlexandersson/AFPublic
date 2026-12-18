@@ -17,3 +17,4 @@ jobs:
           build: "true"
           use-mathlib-cache: "true"
       - run: lake env lean scripts/Audit.lean
+      - run: lake env lean scripts/AuditLR.lean
